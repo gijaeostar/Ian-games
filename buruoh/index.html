@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>부루오 · 한국을 빛낸 100명의 위인들</title>
+  <style>
+    :root {
+      --bg: #27282e;
+      --board-bg: #373842;
+      --card-bg: #ffffff;
+      --text-dark: #1f2937;
+      --text-light: #f3f4f6;
+      --border: #4b4d5a;
+      --primary: #3b82f6;
+      --accent: #f59e0b;
+      --red: #ef4444;
+      --green: #10b981;
+      --era-goc: #f97316; /* 고대 주황 */
+      --era-gor: #3b82f6; /* 고려 파랑 */
+      --era-jos: #10b981; /* 조선 초록 */
+      --era-ilg: #eab308; /* 일제 노랑 */
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-light);
+      line-height: 1.4;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    h1, h2, h3, .fun-font {
+      font-family: "Jua", "Pretendard", sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    header.top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      color: #fef08a;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #9ca3af;
+      margin: 0;
+    }
+
+    /* 메인 4개 탭 네비게이션 */
+    .main-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #1f2026;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-family: "Jua", sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .top-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .pill-btn {
+      background: #373842;
+      border: 1.5px solid var(--border);
+      color: #e5e7eb;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* 게임 상단 정보판 */
+    .game-status-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .player-card {
+      background: #32333d;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .player-card.active-turn {
+      border-color: #60a5fa;
+      background: #1e3a8a33;
+      box-shadow: 0 0 14px rgba(96, 165, 250, 0.25);
+    }
+
+    .player-card.p2.active-turn {
+      border-color: #f59e0b;
+      background: #78350f33;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    }
+
+    .score-badge {
+      font-family: "Jua", sans-serif;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    /* 돌판 점수 트랙 (0~50) */
+    .score-track-wrap {
+      background: #1f2026;
+      border: 2px solid #3f404d;
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .score-track-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #9ca3af;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .track-stones {
+      display: grid;
+      grid-template-columns: repeat(26, minmax(28px, 1fr));
+      gap: 3px;
+      min-width: 740px;
+    }
+
+    .stone-cell {
+      height: 28px;
+      border-radius: 6px;
+      background: #373842;
+      color: #9ca3af;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .stone-cell.p1-here::after {
+      content: "🔵";
+      position: absolute;
+      font-size: 14px;
+      top: -6px;
+      left: 2px;
+    }
+
+    .stone-cell.p2-here::before {
+      content: "🟡";
+      position: absolute;
+      font-size: 14px;
+      bottom: -6px;
+      right: 2px;
+    }
+
+    /* 주사위 & 칩 더미 영역 */
+    .action-stage {
+      background: #32333d;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dice-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dice-cube {
+      width: 58px;
+      height: 58px;
+      background: #fff;
+      color: #111;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #9ca3af;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .dice-cube.rolling {
+      animation: diceThrow 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    @keyframes diceThrow {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      35% { transform: translateY(-48px) rotate(260deg) scale(1.22); box-shadow: 0 22px 24px rgba(0,0,0,0.45); }
+      70% { transform: translateY(-16px) rotate(540deg) scale(1.08); }
+      88% { transform: translateY(4px) rotate(690deg) scale(0.95); }
+      100% { transform: translateY(0) rotate(720deg) scale(1); }
+    }
+
+    .deck-info {
+      font-size: 12px;
+      color: #d1d5db;
+    }
+
+    .deck-count-pill {
+      display: inline-block;
+      background: #1f2026;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-top: 2px;
+    }
+
+    .drawn-chips-box {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+      padding: 8px 2px 4px;
+    }
+
+    /* 칩 디자인 */
+    .chip {
+      width: 100%;
+      min-width: 0;
+      height: 90px;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--text-dark);
+      border: 3px solid #9ca3af;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: grab;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .chip.dragging { opacity: 0.35; }
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      width: 84px;
+      height: 92px;
+      transform: translate(-50%, -55%) scale(1.12);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.55);
+      opacity: 0.96;
+    }
+
+    .chip:hover { transform: translateY(-3px); }
+    .chip.selected {
+      box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #3b82f6, 0 6px 14px rgba(59,130,246,0.45);
+      transform: translateY(-4px);
+    }
+
+    .chip.era-goc, .l1-slot.filled.era-goc, .l2-cell.filled.era-goc {
+      border-color: var(--era-goc);
+      background: #ffedd5;
+      color: #7c2d12;
+    }
+    .chip.era-gor, .l1-slot.filled.era-gor, .l2-cell.filled.era-gor {
+      border-color: var(--era-gor);
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+    .chip.era-jos, .l1-slot.filled.era-jos, .l2-cell.filled.era-jos {
+      border-color: var(--era-jos);
+      background: #d1fae5;
+      color: #064e3b;
+    }
+    .chip.era-ilg, .l1-slot.filled.era-ilg, .l2-cell.filled.era-ilg {
+      border-color: var(--era-ilg);
+      background: #fef9c3;
+      color: #713f12;
+    }
+    .l1-slot.filled.sp-buru, .l2-cell.filled.sp-buru {
+      border-color: #f59e0b;
+      background: linear-gradient(135deg, #1e3a8a, #d97706);
+      color: #fef08a;
+    }
+
+    .chip-num {
+      font-size: 10px;
+      font-weight: 800;
+      color: #6b7280;
+    }
+
+    .chip-name {
+      font-family: "Jua", sans-serif;
+      font-size: 15px;
+      line-height: 1.1;
+      margin: 1px 0;
+    }
+
+    .chip-role {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #f3f4f6;
+    }
+
+    .chip-bonus {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      border-radius: 999px;
+      padding: 2px 5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* 스페셜 칩 */
+    .chip.special {
+      background: #111827;
+      color: #fff;
+    }
+    .chip.special.sp-buru { border-color: #f59e0b; background: linear-gradient(135deg, #1e3a8a, #d97706); }
+    .chip.special.sp-trash { border-color: #ef4444; background: linear-gradient(135deg, #7f1d1d, #991b1b); }
+    .chip.special.sp-steal { border-color: #10b981; background: linear-gradient(135deg, #064e3b, #047857); }
+    .chip.special.sp-bomb { border-color: #000; background: #000; }
+
+    /* 메인 보드판 (2인 동시 표시) */
+    .boards-dual-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 900px) {
+      .boards-dual-wrap {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+    .board-container {
+      background: var(--board-bg);
+      border: 3px solid #525464;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.3);
+      overflow-x: auto;
+      transition: border-color 0.2s ease;
+    }
+    .board-container.active-board-p1 { border-color: #3b82f6; }
+    .board-container.active-board-p2 { border-color: #f59e0b; }
+    .drag-over {
+      outline: 3px dashed #fbbf24 !important;
+      background: rgba(251, 191, 36, 0.22) !important;
+      transform: scale(1.06);
+    }
+    .can-steal {
+      outline: 3px solid #10b981 !important;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.7) !important;
+      cursor: pointer;
+    }
+    .can-attack-row {
+      outline: 2px dashed #ef4444;
+      background: rgba(239, 68, 68, 0.12) !important;
+      cursor: pointer;
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* 레벨 1: 시대 빙고판 */
+    .level1-board {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .l1-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #2b2c36;
+      border-radius: 14px;
+      padding: 8px 12px;
+      border-left: 6px solid #fff;
+    }
+
+    .l1-row.row-goc { border-left-color: var(--era-goc); }
+    .l1-row.row-gor { border-left-color: var(--era-gor); }
+    .l1-row.row-jos { border-left-color: var(--era-jos); }
+    .l1-row.row-ilg { border-left-color: var(--era-ilg); }
+
+    .l1-row-meta {
+      width: 80px;
+      text-align: center;
+    }
+
+    .l1-era-title {
+      font-family: "Jua", sans-serif;
+      font-size: 16px;
+    }
+
+    .l1-era-pts {
+      font-size: 11px;
+      color: #fbbf24;
+      font-weight: 800;
+    }
+
+    .l1-slots {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .l1-slot {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid #5a5c6d;
+      background: #1f2026;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-size: 11px;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .l1-slot.can-drop {
+      border-color: #60a5fa;
+      background: #1e3a8a44;
+      box-shadow: 0 0 10px rgba(96,165,250,0.5);
+    }
+
+    .l1-slot.filled {
+      background: #fff;
+      color: var(--text-dark);
+      border-color: #f59e0b;
+      font-family: "Jua", sans-serif;
+      font-size: 12px;
+      padding: 2px;
+      line-height: 1.1;
+    }
+
+    /* 레벨 2: 인물 빙고판 (6열 × 4행 그리드) */
+    .level2-grid {
+      display: grid;
+      grid-template-columns: 80px repeat(6, minmax(64px, 1fr));
+      gap: 6px;
+      min-width: 520px;
+    }
+
+    .l2-head {
+      background: #2b2c36;
+      border-radius: 8px;
+      padding: 6px 2px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #d1d5db;
+    }
+
+    .l2-era-label {
+      background: #2b2c36;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-left: 5px solid #fff;
+      font-family: "Jua", sans-serif;
+      font-size: 14px;
+    }
+
+    .l2-cell {
+      min-height: 56px;
+      border-radius: 10px;
+      background: #24252e;
+      border: 2px dashed #4b4d5a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .l2-cell.disabled-cell {
+      background: #1c1d24;
+      border: none;
+      cursor: default;
+      opacity: 0.25;
+    }
+
+    .l2-cell.can-drop {
+      border-style: solid;
+      border-color: #60a5fa;
+      background: #1e3a8a33;
+    }
+
+    .l2-cell.filled {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: #fff;
+      color: var(--text-dark);
+      font-family: "Jua", sans-serif;
+      font-size: 12px;
+      padding: 2px;
+      line-height: 1.1;
+    }
+
+    /* 알림 메시지 배너 */
+    .msg-banner {
+      background: #1f2937;
+      border: 1.5px solid #374151;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .msg-banner.good { border-color: var(--green); background: #064e3b; color: #a7f3d0; }
+    .msg-banner.warn { border-color: var(--accent); background: #78350f; color: #fde68a; }
+    .msg-banner.bad { border-color: var(--red); background: #7f1d1d; color: #fecaca; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: "Jua", sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-blue { background: var(--primary); color: #fff; }
+    .btn-gold { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-ghost { background: #373842; color: #e5e7eb; }
+
+    /* 퀴즈, 노래 순서, 도감 공통 패널 */
+    .panel-card {
+      background: #32333d;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .quiz-opt {
+      background: #24252e;
+      border: 2px solid #4b4d5a;
+      color: #f3f4f6;
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-family: "Jua", sans-serif;
+      font-size: 17px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt.correct { background: #064e3b; border-color: var(--green); color: #a7f3d0; }
+    .quiz-opt.wrong { background: #7f1d1d; border-color: var(--red); color: #fecaca; }
+
+    /* 노래 순서 */
+    .song-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .song-slot {
+      background: #1f2026;
+      border: 2px dashed #4b4d5a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .song-slot.filled {
+      border-style: solid;
+      border-color: #60a5fa;
+      background: #1e3a8a33;
+      font-weight: 700;
+    }
+
+    .song-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .song-chip {
+      background: #fff;
+      color: var(--text-dark);
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-family: "Jua", sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .song-chip.used {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* 도감 */
+    .search-input {
+      width: 100%;
+      background: #1f2026;
+      border: 1.5px solid var(--border);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .dict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .dict-item {
+      background: #24252e;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+
+    .dict-item.era-goc { border-top: 4px solid var(--era-goc); }
+    .dict-item.era-gor { border-top: 4px solid var(--era-gor); }
+    .dict-item.era-jos { border-top: 4px solid var(--era-jos); }
+    .dict-item.era-ilg { border-top: 4px solid var(--era-ilg); }
+
+    /* 모달 */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: #27282e;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">👑</div>
+        <div>
+          <h1 class="brand-title">부루오 · 100명의 위인들</h1>
+          <p class="brand-sub">보드게임 · 위인 퀴즈 · 노래 순서 · 위인 도감</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4개 메인 탭 -->
+    <nav class="main-nav">
+      <button class="nav-tab active" onclick="switchTab('board', this)">🎲 부루오</button>
+      <button class="nav-tab" onclick="switchTab('quiz', this)">❓ 위인 퀴즈</button>
+      <button class="nav-tab" onclick="switchTab('song', this)">🎵 노래 순서</button>
+      <button class="nav-tab" onclick="switchTab('dict', this)">📖 위인 도감</button>
+    </nav>
+
+    <!-- [탭 1] 부루오 보드게임 -->
+    <section id="tab-board" class="tab-panel active">
+      <div class="top-controls">
+        <div role="group" style="display:inline-flex; background:#1f2026; padding:3px; border-radius:999px;">
+          <button class="pill-btn active" id="lvl1Btn" onclick="setLevel(1)">레벨 1 (시대 빙고)</button>
+          <button class="pill-btn" id="lvl2Btn" onclick="setLevel(2)">레벨 2 (인물 빙고)</button>
+        </div>
+        <div role="group" style="display:inline-flex; background:#1f2026; padding:3px; border-radius:999px;">
+          <button class="pill-btn active" id="modeAiBtn" onclick="setMode('ai')">🤖 블루 망고</button>
+          <button class="pill-btn" id="modeDuoBtn" onclick="setMode('duo')">👨‍👦 아빠랑 대전</button>
+        </div>
+        <button class="pill-btn" onclick="startNewGame()">🔄 새 판</button>
+      </div>
+
+      <!-- 0~50 돌판 점수판 -->
+      <div class="score-track-wrap">
+        <div class="score-track-title">
+          <span>🏆 돌판 점수 트랙 (0 ~ 50점)</span>
+          <span id="trackStatus">50점 넘으면 말 눕히기!</span>
+        </div>
+        <div class="track-stones" id="trackStones"></div>
+      </div>
+
+      <!-- 플레이어 카드 -->
+      <div class="game-status-bar">
+        <div class="player-card p1 active-turn" id="p1Card">
+          <div>
+            <div style="font-size:12px; color:#93c5fd; font-weight:800;">🔵 이안이</div>
+            <div class="score-badge" id="p1Score">0점</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; color:#9ca3af;">보관 칩: <span id="p1HoldCount">0</span>개</div>
+            <div style="font-size:12px; font-weight:800; color:#60a5fa;" id="p1TurnTag">내 차례!</div>
+          </div>
+        </div>
+        <div class="player-card p2" id="p2Card">
+          <div>
+            <div style="font-size:12px; color:#fde047; font-weight:800;" id="p2NameLabel">🟡 블루 망고</div>
+            <div class="score-badge" id="p2Score">0점</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; color:#9ca3af;">보관 칩: <span id="p2HoldCount">0</span>개</div>
+            <div style="font-size:12px; font-weight:800; color:#f59e0b; display:none;" id="p2TurnTag">차례!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 안내 메시지 배너 -->
+      <div id="msgBanner" class="msg-banner">
+        <span id="msgText">주사위를 굴려 칩 더미에서 칩을 뽑아 보세요!</span>
+        <button class="btn btn-blue btn-sm" id="rollActionBtn" onclick="handleRoll()">🎲 주사위 굴리기</button>
+      </div>
+
+      <!-- 주사위 & 뽑은 칩 영역 -->
+      <div class="action-stage">
+        <div class="dice-area">
+          <div class="dice-cube" id="diceCube" onclick="handleRoll()">🎲</div>
+          <div class="deck-info">
+            <div>칩 더미 (총 90개)</div>
+            <div class="deck-count-pill" id="deckPill">남은 칩 90개</div>
+          </div>
+        </div>
+        <div style="flex:1; min-width:220px; width:100%;">
+          <div style="font-size:12px; font-weight:700; color:#9ca3af; margin-bottom:2px;" id="trayTitle">
+            방금 뽑은 칩 (손가락으로 끌어서 보드판에 놓으세요!)
+          </div>
+          <div class="drawn-chips-box" id="drawnTray"></div>
+        </div>
+      </div>
+
+      <!-- 메인 보드판 (내 보드 + 상대 보드) -->
+      <div class="boards-dual-wrap" id="boardsDualWrap"></div>
+    </section>
+
+    <!-- [탭 2] 위인 퀴즈 -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="pill-btn active" id="quizProgress">문제 1 / 10</span>
+          <span style="font-family:'Jua',sans-serif; font-size:18px; color:#fbbf24;">점수: <span id="quizScore">0</span>점</span>
+        </div>
+        <div id="quizBody"></div>
+      </div>
+    </section>
+
+    <!-- [탭 3] 노래 순서 맞추기 -->
+    <section id="tab-song" class="tab-panel">
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <h2 style="margin:0; font-size:18px; color:#fef08a;">🎵 노래 순서 맞추기</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="songVerseBtns"></div>
+        </div>
+        <p style="font-size:13px; color:#9ca3af; margin:0 0 10px;">노래 가사 순서대로 아래 칩을 차례대로 눌러 채워 보세요!</p>
+        <div id="songArea"></div>
+      </div>
+    </section>
+
+    <!-- [탭 4] 위인 도감 -->
+    <section id="tab-dict" class="tab-panel">
+      <div class="panel-card">
+        <input type="text" class="search-input" id="dictSearch" placeholder="위인 이름이나 업적을 검색해 보세요 (예: 이순신, 거북선)" oninput="renderDict()" />
+        <div class="top-controls" id="dictFilterBtns">
+          <button class="pill-btn active" onclick="setDictEra('all', this)">전체 (74)</button>
+          <button class="pill-btn" onclick="setDictEra('goc', this)">고대</button>
+          <button class="pill-btn" onclick="setDictEra('gor', this)">고려</button>
+          <button class="pill-btn" onclick="setDictEra('jos', this)">조선</button>
+          <button class="pill-btn" onclick="setDictEra('ilg', this)">일제강점기</button>
+        </div>
+        <div class="dict-grid" id="dictGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 스페셜 칩 모달 -->
+  <div class="modal-overlay" id="specialModal">
+    <div class="modal-box">
+      <div style="font-size:44px; margin-bottom:6px;" id="modalIcon">💥</div>
+      <h2 class="fun-font" style="margin:0 0 8px; font-size:22px;" id="modalTitle">스페셜 칩 발동!</h2>
+      <p style="font-size:14px; color:#d1d5db; margin:0 0 16px;" id="modalDesc"></p>
+      <div id="modalActions" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 0. 탭 전환
+    // ==========================================
+    function switchTab(name, btn) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(`tab-${name}`).classList.add("active");
+      if (name === "quiz" && !quizState.active) initQuiz();
+      if (name === "song" && !songState.initialized) initSong(1);
+      if (name === "dict") renderDict();
+    }
+
+    // ==========================================
+    // 1. 공식 룰북 기반 칩 90개 데이터
+    // ==========================================
+    const ERAS = {
+      goc: { id: "goc", name: "고대", color: "#f97316", target1: 4, score1: 4, score2: 8 },
+      gor: { id: "gor", name: "고려", color: "#3b82f6", target1: 3, score1: 2, score2: 7 },
+      jos: { id: "jos", name: "조선", color: "#10b981", target1: 6, score1: 6, score2: 12 },
+      ilg: { id: "ilg", name: "일제강점기", color: "#eab308", target1: 3, score1: 3, score2: 6 }
+    };
+
+    const ROLES = {
+      king: { id: "king", name: "왕", icon: "👑" },
+      general: { id: "general", name: "장군/무신", icon: "⚔️" },
+      scholar: { id: "scholar", name: "학자/문신", icon: "📜" },
+      artist: { id: "artist", name: "예술가/주인공", icon: "🖌️" },
+      religion: { id: "religion", name: "종교인", icon: "📿" },
+      hero: { id: "hero", name: "의인", icon: "🚩" }
+    };
+
+    const L2_ACTIVE_CELLS = {
+      "goc_king": true, "goc_general": true, "goc_artist": true, "goc_religion": true,
+      "gor_general": true, "gor_scholar": true, "gor_religion": true,
+      "jos_king": true, "jos_general": true, "jos_scholar": true, "jos_artist": true, "jos_religion": true, "jos_hero": true,
+      "ilg_scholar": true, "ilg_artist": true, "ilg_hero": true
+    };
+
+    // 보너스 +2: 고대(단군), 고려(강감찬), 조선(이순신·세종대왕), 일제강점기(안중근)
+    const HERO_DEFS = [
+      // 고대 (16개)
+      { n: 1, name: "단군", era: "goc", role: "king", bonus: 2, desc: "우리나라 최초의 국가 고조선을 세운 시조예요." },
+      { n: 2, name: "동명왕", era: "goc", role: "king", bonus: 0, desc: "활을 잘 쏘아 고구려를 세운 주몽이에요." },
+      { n: 3, name: "온조왕", era: "goc", role: "king", bonus: 0, desc: "한강 유역에 백제를 세운 첫 번째 왕이에요." },
+      { n: 4, name: "박혁거세", era: "goc", role: "king", bonus: 0, desc: "알에서 태어나 신라를 세운 왕이에요." },
+      { n: 5, name: "광개토대왕", era: "goc", role: "king", bonus: 0, desc: "만주 벌판까지 고구려 영토를 크게 넓혔어요." },
+      { n: 6, name: "이사부", era: "goc", role: "general", bonus: 0, desc: "나무 사자로 우산국(울릉도·독도)을 복속시킨 장군이에요." },
+      { n: 7, name: "백결선생", era: "goc", role: "artist", bonus: 0, desc: "가난하지만 거문고로 방아 소리를 낸 방아타령의 주인공이에요." },
+      { n: 8, name: "의자왕", era: "goc", role: "king", bonus: 0, desc: "백제의 마지막 왕으로 삼천궁녀 이야기로 알려져 있어요." },
+      { n: 9, name: "계백", era: "goc", role: "general", bonus: 0, desc: "황산벌에서 5천 결사대를 이끌고 싸운 백제 장군이에요." },
+      { n: 10, name: "관창", era: "goc", role: "general", bonus: 0, desc: "어린 나이에 황산벌 전투에서 용감히 싸운 신라 화랑이에요." },
+      { n: 11, name: "김유신", era: "goc", role: "general", bonus: 0, desc: "삼국통일에 큰 공을 세운 신라의 명장군이에요." },
+      { n: 12, name: "문무왕", era: "goc", role: "king", bonus: 0, desc: "삼국통일을 이루고 죽어서도 나라를 지키는 용이 되려 했어요." },
+      { n: 13, name: "원효대사", era: "goc", role: "religion", bonus: 0, desc: "해골 물을 마시고 모든 것은 마음에 달렸음을 깨달은 스님이에요." },
+      { n: 14, name: "혜초", era: "goc", role: "religion", bonus: 0, desc: "인도를 여행하고 <왕오천축국전>을 남긴 신라 스님이에요." },
+      { n: 15, name: "장보고", era: "goc", role: "general", bonus: 0, desc: "청해진을 세워 바다와 무역을 지킨 해상왕이에요." },
+      { n: 16, name: "대조영", era: "goc", role: "king", bonus: 0, desc: "고구려를 이어 해동성국 발해를 세운 왕이에요." },
+
+      // 고려 (13개)
+      { n: 17, name: "강감찬", era: "gor", role: "general", bonus: 2, desc: "귀주대첩에서 거란군을 크게 물리친 고려 명장이에요." },
+      { n: 18, name: "서희", era: "gor", role: "scholar", bonus: 0, desc: "말 한마디 외교로 강동 6주를 되찾은 외교관이에요." },
+      { n: 19, name: "정중부", era: "gor", role: "general", bonus: 0, desc: "무신정변을 일으켜 무신 정권을 연 장군이에요." },
+      { n: 20, name: "최무선", era: "gor", role: "scholar", bonus: 0, desc: "화약과 화포를 만들어 왜구를 물리친 발명가예요." },
+      { n: 21, name: "죽림칠현", era: "gor", role: "artist", bonus: 0, desc: "무신 정권 시절 대나무 숲에서 시와 술을 나누던 선비들이에요." },
+      { n: 28, name: "김부식", era: "gor", role: "scholar", bonus: 0, desc: "우리나라에서 가장 오래된 역사책 <삼국사기>를 썼어요." },
+      { n: 29, name: "지눌국사", era: "gor", role: "religion", bonus: 0, desc: "수선사를 중심으로 불교 개혁을 이끈 고려 스님이에요." },
+      { n: 30, name: "의천", era: "gor", role: "religion", bonus: 0, desc: "천태종을 열고 교종과 선종을 통합하려 한 왕자 스님이에요." },
+      { n: 32, name: "정몽주", era: "gor", role: "scholar", bonus: 0, desc: "단심가를 남기며 고려에 대한 충절을 지킨 학자예요." },
+      { n: 33, name: "문익점", era: "gor", role: "scholar", bonus: 0, desc: "붓대롱에 목화씨를 숨겨와 따뜻한 솜옷을 퍼뜨렸어요." },
+      { n: 34, name: "최충", era: "gor", role: "scholar", bonus: 0, desc: "구재학당을 세워 '해동공자'로 불린 고려의 대학자예요." },
+      { n: 35, name: "일연", era: "gor", role: "religion", bonus: 0, desc: "단군 신화가 담긴 역사책 <삼국유사>를 썼어요." },
+      { n: 36, name: "최영", era: "gor", role: "general", bonus: 0, desc: "황금을 돌같이 보라며 청렴하게 나라를 지킨 고려 장군이에요." },
+
+      // 조선 (34개)
+      { n: 31, name: "이종무", era: "jos", role: "general", bonus: 0, desc: "조선 세종 때 왜구의 근거지인 대마도를 정벌한 장군이에요." },
+      { n: 37, name: "황희", era: "jos", role: "scholar", bonus: 0, desc: "오랜 세월 백성을 위해 일한 청렴하고 지혜로운 명재상이에요." },
+      { n: 38, name: "맹사성", era: "jos", role: "scholar", bonus: 0, desc: "소를 타고 피리를 불며 검소하게 살았던 조선 재상이에요." },
+      { n: 39, name: "장영실", era: "jos", role: "scholar", bonus: 0, desc: "측우기, 물시계, 해시계를 만든 조선 최고의 과학자예요." },
+      { n: 40, name: "신숙주", era: "jos", role: "scholar", bonus: 0, desc: "집현전 학자로 훈민정음 창제와 외교에 힘썼어요." },
+      { n: 41, name: "한명회", era: "jos", role: "scholar", bonus: 0, desc: "세조를 도와 정권을 잡았던 지략가예요." },
+      { n: 42, name: "이율곡", era: "jos", role: "scholar", bonus: 0, desc: "십만양병설을 주장한 대학자이자 5천 원권 지폐 인물이에요." },
+      { n: 43, name: "이퇴계", era: "jos", role: "scholar", bonus: 0, desc: "성리학을 깊이 연구해 1천 원권 지폐에 오른 대학자예요." },
+      { n: 44, name: "신사임당", era: "jos", role: "artist", bonus: 0, desc: "풀벌레와 포도 그림이 뛰어난 화가이자 5만 원권 지폐 인물이에요." },
+      { n: 45, name: "곽재우", era: "jos", role: "general", bonus: 0, desc: "붉은 옷을 입고 의병을 일으킨 '홍의장군'이에요." },
+      { n: 46, name: "조헌", era: "jos", role: "general", bonus: 0, desc: "금산 전투에서 700의병과 함께 끝까지 싸운 의병장이에요." },
+      { n: 47, name: "김시민", era: "jos", role: "general", bonus: 0, desc: "진주성에서 적은 군사로 왜군을 막아낸 진주대첩 영웅이에요." },
+      { n: 48, name: "이순신", era: "jos", role: "general", bonus: 2, desc: "거북선과 학익진으로 바다를 지킨 불패의 명장이에요." },
+      { n: 49, name: "태조", era: "jos", role: "king", bonus: 0, desc: "조선을 건국하고 한양을 수도로 삼은 이성계예요." },
+      { n: 50, name: "정종/태종", era: "jos", role: "king", bonus: 0, desc: "조선 초기 왕권을 강화하고 기틀을 다진 왕들이에요." },
+      { n: 52, name: "세종대왕", era: "jos", role: "king", bonus: 2, desc: "훈민정음(한글)을 만드시고 과학·문화를 꽃피운 성군이에요." },
+      { n: 53, name: "문종/단종", era: "jos", role: "king", bonus: 0, desc: "세종을 이은 문종과 어린 나이에 왕위에 오른 단종이에요." },
+      { n: 55, name: "세조", era: "jos", role: "king", bonus: 0, desc: "경국대전 편찬을 시작하고 국방과 제도를 정비한 왕이에요." },
+      { n: 56, name: "사육신", era: "jos", role: "hero", bonus: 0, desc: "단종을 지키려다 목숨을 바친 성삼문 등 여섯 충신이에요." },
+      { n: 62, name: "생육신", era: "jos", role: "hero", bonus: 0, desc: "단종을 그리워하며 벼슬을 버리고 절개를 지킨 여섯 선비예요." },
+      { n: 68, name: "논개", era: "jos", role: "hero", bonus: 0, desc: "진주 남강 바위에서 적장을 껴안고 뛰어내린 의녀예요." },
+      { n: 69, name: "권율", era: "jos", role: "general", bonus: 0, desc: "행주산성에서 백성들과 함께 왜군을 막아낸 행주대첩 장군이에요." },
+      { n: 70, name: "홍길동", era: "jos", role: "artist", bonus: 0, desc: "탐관오리를 혼내주고 가난한 백성을 도운 소설 속 영웅이에요." },
+      { n: 71, name: "임꺽정", era: "jos", role: "artist", bonus: 0, desc: "조선 명종 때 백성을 괴롭히는 관리들에 맞선 의적이에요." },
+      { n: 72, name: "삼학사", era: "jos", role: "hero", bonus: 0, desc: "병자호란 때 끝까지 청나라에 맞서 절개를 지킨 세 학사예요." },
+      { n: 75, name: "박문수", era: "jos", role: "scholar", bonus: 0, desc: "전국을 돌며 억울한 백성을 도운 전설적인 암행어사예요." },
+      { n: 76, name: "한석봉", era: "jos", role: "artist", bonus: 0, desc: "어머니의 떡 썰기 가르침 속에 글씨를 연마한 조선 최고 명필이에요." },
+      { n: 77, name: "김홍도", era: "jos", role: "artist", bonus: 0, desc: "서당·씨름 등 서민의 모습을 생생히 그린 조선 화가예요." },
+      { n: 78, name: "김삿갓", era: "jos", role: "artist", bonus: 0, desc: "삿갓을 쓰고 전국을 유랑하며 풍자 시를 남긴 시인이에요." },
+      { n: 79, name: "김정호", era: "jos", role: "scholar", bonus: 0, desc: "전국을 답사해 정교한 지도 <대동여지도>를 만들었어요." },
+      { n: 80, name: "영조", era: "jos", role: "king", bonus: 0, desc: "탕평책으로 정치를 안정시키고 백성 세금을 줄인 왕이에요." },
+      { n: 81, name: "정조", era: "jos", role: "king", bonus: 0, desc: "수원 화성을 짓고 규장각을 통해 학문을 장려한 왕이에요." },
+      { n: 82, name: "정약용", era: "jos", role: "scholar", bonus: 0, desc: "거중기를 설계하고 <목민심서>를 쓴 실학의 대가예요." },
+      { n: 83, name: "전봉준", era: "jos", role: "hero", bonus: 0, desc: "'녹두장군'으로 불리며 동학농민운동을 이끌었어요." },
+      { n: 84, name: "김대건", era: "jos", role: "religion", bonus: 0, desc: "신앙을 지키며 헌신한 우리나라 최초의 천주교 신부예요." },
+      { n: 85, name: "황진이", era: "jos", role: "artist", bonus: 0, desc: "시조와 거문고 솜씨가 뛰어났던 개성의 여류 시인이에요." },
+      { n: 86, name: "홍경래", era: "jos", role: "hero", bonus: 0, desc: "평안도 지역의 차별과 탐관오리에 맞서 농민군을 이끌었어요." },
+      { n: 87, name: "김옥균", era: "jos", role: "scholar", bonus: 0, desc: "근대 국가를 만들기 위해 갑신정변을 주도한 개화파예요." },
+
+      // 일제강점기 및 근현대 (11개)
+      { n: 88, name: "안중근", era: "ilg", role: "hero", bonus: 2, desc: "하얼빈역에서 이토 히로부미를 저격한 독립운동가예요." },
+      { n: 90, name: "윤동주", era: "ilg", role: "artist", bonus: 0, desc: "<서시>, <별 헤는 밤> 등 아름다운 저항 시를 남긴 시인이에요." },
+      { n: 91, name: "지석영", era: "ilg", role: "scholar", bonus: 0, desc: "종두법을 도입해 천연두로부터 많은 생명을 구한 의사예요." },
+      { n: 92, name: "손병희", era: "ilg", role: "hero", bonus: 0, desc: "3·1 운동 당시 민족대표 33인의 한 분으로 독립을 외쳤어요." },
+      { n: 93, name: "유관순", era: "ilg", role: "hero", bonus: 0, desc: "아우내 장터에서 태극기를 흔들며 만세 운동을 이끈 열사예요." },
+      { n: 94, name: "안창호", era: "ilg", role: "hero", bonus: 0, desc: "신민회와 흥사단을 세워 교육과 독립에 힘쓴 도산 선생이에요." },
+      { n: 95, name: "방정환", era: "ilg", role: "artist", bonus: 0, desc: "'어린이'라는 말을 만들고 어린이날을 만든 아동문학가예요." },
+      { n: 96, name: "이수일과 심순애", era: "ilg", role: "artist", bonus: 0, desc: "일제강점기 큰 인기를 끌었던 신파극의 두 주인공이에요." },
+      { n: 98, name: "김두한", era: "ilg", role: "hero", bonus: 0, desc: "종로에서 활동하며 일제강점기 시절 일화를 남긴 인물이에요." },
+      { n: 99, name: "이상", era: "ilg", role: "artist", bonus: 0, desc: "<날개>, <오감도> 등 독특한 문학 세계를 연 천재 작가예요." },
+      { n: 100, name: "이중섭", era: "ilg", role: "artist", bonus: 0, desc: "강렬한 소 그림과 은지화로 유명한 한국의 천재 화가예요." }
+    ];
+
+    const SPECIAL_DEFS = [
+      ...Array(5).fill({ type: "buru", name: "부루오", icon: "🛡️", desc: "원하는 칸 조커로 놓기" }),
+      ...Array(5).fill({ type: "trash", name: "다버려", icon: "💥", desc: "상대의 특정 시대 칩 모두 버리기" }),
+      ...Array(5).fill({ type: "steal", name: "내놔", icon: "🫳", desc: "상대 칩 2개 뺏어오기" }),
+      { type: "bomb", name: "이완용", icon: "💣", desc: "내 모든 인물 칩 강제 반납 꽝!" }
+    ];
+
+    // ==========================================
+    // 2. 부루오 보드게임 상태
+    // ==========================================
+    let G = {
+      level: 1, mode: "ai", turn: 1,
+      deck: [], discard: [], diceBag: [],
+      p1Score: 0, p2Score: 0,
+      p1Board: {}, p2Board: {},
+      drawn: [], selectedIdx: null, stealLeft: 0,
+      diceVal: null, isRolling: false, gameOver: false
+    };
+
+    function createEmptyL1Board() {
+      return {
+        goc: Array(ERAS.goc.target1).fill(null),
+        gor: Array(ERAS.gor.target1).fill(null),
+        jos: Array(ERAS.jos.target1).fill(null),
+        ilg: Array(ERAS.ilg.target1).fill(null)
+      };
+    }
+
+    function rollBalancedDice() {
+      if (!G.diceBag || G.diceBag.length === 0) {
+        G.diceBag = [1, 2, 3, 4, 4, 5, 5, 6, 6].sort(() => Math.random() - 0.5);
+      }
+      return G.diceBag.pop();
+    }
+
+    function setLevel(lvl) {
+      G.level = lvl;
+      document.getElementById("lvl1Btn").classList.toggle("active", lvl === 1);
+      document.getElementById("lvl2Btn").classList.toggle("active", lvl === 2);
+      startNewGame();
+    }
+
+    function setMode(m) {
+      G.mode = m;
+      document.getElementById("modeAiBtn").classList.toggle("active", m === "ai");
+      document.getElementById("modeDuoBtn").classList.toggle("active", m === "duo");
+      document.getElementById("p2NameLabel").textContent = m === "ai" ? "🟡 블루 망고" : "🟡 아빠";
+      startNewGame();
+    }
+
+    function createFreshDeck() {
+      const full = [];
+      HERO_DEFS.forEach(h => full.push({ isSpecial: false, ...h }));
+      SPECIAL_DEFS.forEach(s => full.push({ isSpecial: true, ...s }));
+      return full.sort(() => Math.random() - 0.5);
+    }
+
+    function startNewGame() {
+      G.deck = createFreshDeck();
+      G.discard = [];
+      G.diceBag = [];
+      G.turn = 1;
+      G.p1Score = 0;
+      G.p2Score = 0;
+      G.p1Board = G.level === 1 ? createEmptyL1Board() : {};
+      G.p2Board = G.level === 1 ? createEmptyL1Board() : {};
+      G.drawn = [];
+      G.selectedIdx = null;
+      G.stealLeft = 0;
+      G.diceVal = null;
+      G.isRolling = false;
+      G.gameOver = false;
+      closeModal();
+      setMsg("주사위를 굴려 칩 더미에서 칩을 뽑아 보세요!", "info");
+      updateUI();
+    }
+
+    function setMsg(txt, type="info") {
+      const el = document.getElementById("msgBanner");
+      document.getElementById("msgText").textContent = txt;
+      el.className = `msg-banner ${type}`;
+    }
+
+    function handleRoll() {
+      if (G.gameOver || G.isRolling || G.drawn.length > 0) return;
+      if (G.mode === "ai" && G.turn === 2) return;
+      runDiceRoll();
+    }
+
+    function runDiceRoll() {
+      G.isRolling = true;
+      const dice = document.getElementById("diceCube");
+      dice.classList.remove("rolling");
+      void dice.offsetWidth;
+      dice.classList.add("rolling");
+      document.getElementById("rollActionBtn").disabled = true;
+
+      const faces = ["", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"];
+      const spinTimer = setInterval(() => {
+        dice.textContent = faces[Math.floor(Math.random() * 6) + 1];
+      }, 90);
+
+      setTimeout(() => {
+        clearInterval(spinTimer);
+        dice.classList.remove("rolling");
+        G.isRolling = false;
+        G.diceVal = rollBalancedDice();
+        dice.textContent = faces[G.diceVal];
+
+        const drawCount = Math.min(G.diceVal, G.deck.length);
+        if (drawCount === 0) { endGame(); return; }
+
+        G.drawn = G.deck.splice(0, drawCount);
+        G.selectedIdx = 0;
+
+        setMsg(`주사위 ${G.diceVal}! 칩 ${G.drawn.length}개를 뽑았어요. 보드판 빈 칸에 놓으세요!`, "warn");
+        checkBombChip();
+        updateUI();
+
+        if (G.mode === "ai" && G.turn === 2 && !G.gameOver) {
+          setTimeout(aiAutoPlay, 1000);
+        }
+      }, 650);
+    }
+
+    function isEraProtectedByBuru(boardData, eraId) {
+      if (G.level === 1) {
+        return (boardData[eraId] || []).some(c => c && c.isSpecial && c.type === "buru");
+      }
+      return Object.keys(boardData).some(k => k.startsWith(eraId + "_") && boardData[k] && boardData[k].isSpecial && boardData[k].type === "buru");
+    }
+
+    function countEraChips(boardData, eraId) {
+      if (G.level === 1) return (boardData[eraId] || []).filter(Boolean).length;
+      return Object.keys(boardData).filter(k => k.startsWith(eraId + "_") && boardData[k]).length;
+    }
+
+    function checkBombChip() {
+      const bombIdx = G.drawn.findIndex(c => c.isSpecial && c.type === "bomb");
+      if (bombIdx !== -1) {
+        G.drawn.splice(bombIdx, 1);
+        const pName = G.turn === 1 ? "이안이" : (G.mode === "ai" ? "블루 망고" : "아빠");
+        const myB = G.turn === 1 ? G.p1Board : G.p2Board;
+        let savedBuru = 0;
+        if (G.level === 1) {
+          Object.keys(myB).forEach(k => {
+            myB[k] = myB[k].map(c => {
+              if (c && c.isSpecial && c.type === "buru") { savedBuru++; return c; }
+              return null;
+            });
+          });
+        } else {
+          Object.keys(myB).forEach(k => {
+            if (myB[k] && myB[k].isSpecial && myB[k].type === "buru") savedBuru++;
+            else delete myB[k];
+          });
+        }
+        const buruNote = savedBuru > 0 ? `\n(🛡️ 보드판의 부루오 칩 ${savedBuru}개는 스스로를 방어해 남았어요!)` : "";
+        openModal("💣 이완용 칩 폭탄 발생!", `${pName}가 이완용 칩을 뽑았습니다! 보드판 인물 칩을 모두 반납합니다 ㅠㅠ${buruNote}`, [
+          { text: "확인", fn: closeModal }
+        ]);
+      }
+    }
+
+    function selectDrawnChip(idx) {
+      if (G.gameOver || G.drawn.length === 0) return;
+      G.selectedIdx = idx;
+      G.stealLeft = 0;
+      const chip = G.drawn[idx];
+      updateUI();
+      if (chip && chip.isSpecial) {
+        if (chip.type === "buru") {
+          setMsg("🛡️ 부루오 조커! 내 보드판의 원하는 빈 칸 어디든 끌어다 놓으세요!", "good");
+        } else if (chip.type === "trash") {
+          setMsg("💥 다버려! 버리게 할 상대 시대를 선택하세요!", "warn");
+          openTrashModal();
+        } else if (chip.type === "steal") {
+          setMsg("🫳 내놔! 상대 칩을 최대 2개까지 골라 뺏어오세요!", "good");
+          openStealModal();
+        }
+      }
+    }
+
+    function openTrashModal() {
+      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
+      const finishTrash = () => {
+        G.drawn.splice(G.selectedIdx, 1);
+        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+        afterChipPlaced();
+      };
+      const actions = Object.values(ERAS).map(e => {
+        const cnt = countEraChips(oppBoard, e.id);
+        const prot = isEraProtectedByBuru(oppBoard, e.id);
+        if (prot) {
+          return { text: `🛡️ ${e.name} (부루오 방어 중)`, fn: () => { setMsg(`🛡️ [${e.name}] 줄은 부루오 칩이 방어하고 있어요!`, "warn"); } };
+        }
+        return {
+          text: `${e.name} 다 버려! (${cnt}개)`,
+          fn: () => executeTrash(e.id, finishTrash)
+        };
+      });
+      actions.push({ text: "닫기 (직접 보드 누르기)", fn: closeModal });
+      openModal("💥 다버려! 공격", "상대방의 어느 시대 칩을 모두 버리게 할까요?", actions);
+    }
+
+    function getStealableTargets(oppBoard) {
+      const list = [];
+      if (G.level === 1) {
+        Object.values(ERAS).forEach(e => {
+          if (isEraProtectedByBuru(oppBoard, e.id)) return;
+          (oppBoard[e.id] || []).forEach((c, idx) => {
+            if (c && !c.isSpecial) list.push({ label: `[${e.name}] ${c.name}${c.bonus ? ` (+${c.bonus})` : ""}`, eraId: e.id, idx });
+          });
+        });
+      } else {
+        Object.keys(oppBoard).forEach(k => {
+          const eraId = k.split("_")[0];
+          if (isEraProtectedByBuru(oppBoard, eraId)) return;
+          const c = oppBoard[k];
+          if (c && !c.isSpecial) list.push({ label: `[${ERAS[eraId].name}] ${c.name}${c.bonus ? ` (+${c.bonus})` : ""}`, key: k });
+        });
+      }
+      return list;
+    }
+
+    function openStealModal() {
+      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
+      const targets = getStealableTargets(oppBoard);
+      if (targets.length === 0) {
+        openModal("🫳 내놔! 공격", "상대방 보드판에 뺏어올 수 있는 칩이 없어요! (부루오 방어 중이거나 빈 보드)", [
+          { text: "칩 사용하기", fn: () => {
+            closeModal();
+            G.drawn.splice(G.selectedIdx, 1);
+            G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+            setMsg("뺏어올 수 있는 칩이 없어 내놔 칩을 사용했어요.", "warn");
+            afterChipPlaced();
+          }}
+        ]);
+        return;
+      }
+      const leftTxt = G.stealLeft > 0 ? G.stealLeft : 2;
+      const actions = targets.slice(0, 8).map(t => ({
+        text: `🫳 ${t.label}`,
+        fn: () => {
+          closeModal();
+          if (G.level === 1) stealOpponentChip(t.eraId, t.idx, true);
+          else stealOpponentChip(t.key, null, true);
+        }
+      }));
+      actions.push({ text: "닫기 (보드에서 직접 고르기)", fn: closeModal });
+      openModal(`🫳 내놔! (${leftTxt}개 더 선택 가능)`, "뺏어올 상대방 칩을 먼저 선택하세요!", actions);
+    }
+
+    function clickBoardSlot(arg1, arg2, ownerNum, slotIdx) {
+      if (G.gameOver || G.drawn.length === 0 || G.selectedIdx === null) return;
+      if (G.mode === "ai" && G.turn === 2) return;
+
+      const chip = G.drawn[G.selectedIdx];
+      const targetOwner = ownerNum || G.turn;
+
+      // 상대 보드판을 누른 경우: 공격 스페셜 칩 처리
+      if (targetOwner !== G.turn) {
+        if (chip.isSpecial && chip.type === "trash") {
+          executeTrash(arg1, () => {
+            G.drawn.splice(G.selectedIdx, 1);
+            G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+            afterChipPlaced();
+          });
+          return;
+        }
+        if (chip.isSpecial && chip.type === "steal") {
+          setMsg("🫳 상대방 빙고판에서 뺏어올 '놓여 있는 칩'을 눌러 주세요!", "warn");
+          return;
+        }
+        setMsg("내 빙고판(파란/노란 테두리)의 빈 칸에 놓아야 해요!", "bad");
+        return;
+      }
+
+      const myBoard = G.turn === 1 ? G.p1Board : G.p2Board;
+      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
+
+      if (chip.isSpecial && chip.type === "trash") {
+        openTrashModal();
+        return;
+      }
+
+      if (chip.isSpecial && chip.type === "steal") {
+        openStealModal();
+        return;
+      }
+
+      if (G.level === 1) {
+        const eraId = arg1;
+        if (!chip.isSpecial && chip.era !== eraId) {
+          setMsg(`아쉬워요! '${chip.name}' 위인은 [${ERAS[chip.era].name}] 시대예요.`, "bad");
+          return;
+        }
+        const slots = myBoard[eraId];
+        let targetSlot = (typeof slotIdx === "number" && !Number.isNaN(slotIdx)) ? slotIdx : slots.findIndex(x => !x);
+        if (targetSlot < 0 || targetSlot >= ERAS[eraId].target1 || slots[targetSlot]) {
+          targetSlot = slots.findIndex(x => !x);
+        }
+        if (targetSlot === -1) {
+          setMsg(`이미 [${ERAS[eraId].name}] 줄이 가득 찼어요!`, "warn");
+          return;
+        }
+        slots[targetSlot] = chip;
+        G.drawn.splice(G.selectedIdx, 1);
+        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+        if (chip.isSpecial && chip.type === "buru") {
+          setMsg(`🛡️ 부루오 조커 칩을 [${ERAS[eraId].name}] 칸에 놓았어요!`, "good");
+        }
+        checkLevel1Score(eraId);
+        afterChipPlaced();
+      } else {
+        const eraId = arg1, roleId = arg2, cellKey = `${eraId}_${roleId}`;
+        if (!L2_ACTIVE_CELLS[cellKey]) return;
+        if (!chip.isSpecial && (chip.era !== eraId || chip.role !== roleId)) {
+          setMsg(`아쉬워요! '${chip.name}' 위인은 [${ERAS[chip.era].name} · ${ROLES[chip.role].name}] 칸이에요.`, "bad");
+          return;
+        }
+        if (myBoard[cellKey]) { setMsg("이미 칩이 놓인 칸이에요!", "warn"); return; }
+        myBoard[cellKey] = chip;
+        G.drawn.splice(G.selectedIdx, 1);
+        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+        if (chip.isSpecial && chip.type === "buru") {
+          setMsg(`🛡️ 부루오 조커 칩을 [${ERAS[eraId].name} · ${ROLES[roleId].name}] 칸에 놓았어요!`, "good");
+        }
+        checkLevel2Score(eraId);
+        afterChipPlaced();
+      }
+    }
+
+    function stealOpponentChip(arg1, arg2, reopenIfMore) {
+      if (G.gameOver || G.drawn.length === 0 || G.selectedIdx === null) return;
+      if (G.mode === "ai" && G.turn === 2) return;
+      const chip = G.drawn[G.selectedIdx];
+      if (!chip || !chip.isSpecial || chip.type !== "steal") return;
+
+      const myBoard = G.turn === 1 ? G.p1Board : G.p2Board;
+      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
+      const targetEra = G.level === 1 ? arg1 : arg1.split("_")[0];
+
+      if (isEraProtectedByBuru(oppBoard, targetEra)) {
+        setMsg(`🛡️ [${ERAS[targetEra].name}] 줄은 부루오 칩이 방어하고 있어서 뺏을 수 없어요!`, "warn");
+        return;
+      }
+
+      let stolen = null;
+      if (G.level === 1) {
+        const eraId = arg1, idx = arg2;
+        if (!oppBoard[eraId] || !oppBoard[eraId][idx]) return;
+        if (oppBoard[eraId][idx].isSpecial) { setMsg("스페셜 칩은 뺏어올 수 없어요!", "warn"); return; }
+        stolen = oppBoard[eraId][idx];
+        oppBoard[eraId][idx] = null;
+        const emptySlot = myBoard[eraId].findIndex(x => !x);
+        if (emptySlot !== -1) {
+          myBoard[eraId][emptySlot] = stolen;
+          checkLevel1Score(eraId);
+        }
+      } else {
+        const key = arg1;
+        if (!oppBoard[key]) return;
+        if (oppBoard[key].isSpecial) { setMsg("스페셜 칩은 뺏어올 수 없어요!", "warn"); return; }
+        stolen = oppBoard[key];
+        delete oppBoard[key];
+        if (!myBoard[key]) {
+          myBoard[key] = stolen;
+          checkLevel2Score(key.split("_")[0]);
+        }
+      }
+
+      if (G.stealLeft === 0) G.stealLeft = 2;
+      G.stealLeft--;
+
+      const remainingTargets = getStealableTargets(oppBoard);
+      if (G.stealLeft <= 0 || remainingTargets.length === 0) {
+        G.stealLeft = 0;
+        G.drawn.splice(G.selectedIdx, 1);
+        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+        setMsg(`🫳 '${stolen.name}' 칩을 뺏어왔어요!`, "good");
+        afterChipPlaced();
+      } else {
+        setMsg(`🫳 '${stolen.name}' 뺏기 성공! 1개 더 뺏어오세요!`, "good");
+        updateUI();
+        if (reopenIfMore) openStealModal();
+      }
+    }
+
+    function afterChipPlaced() {
+      G.stealLeft = 0;
+      if (G.drawn.length === 0) {
+        G.turn = G.turn === 1 ? 2 : 1;
+        G.diceVal = null;
+        const nextP = G.turn === 1 ? "이안이" : (G.mode === "ai" ? "블루 망고" : "아빠");
+        setMsg(`${nextP} 차례예요! 주사위를 굴려 주세요.`, "info");
+        updateUI();
+        if (G.deck.length === 0) { endGame(); return; }
+        if (G.mode === "ai" && G.turn === 2) setTimeout(runDiceRoll, 1100);
+      } else {
+        updateUI();
+      }
+    }
+
+    function executeTrash(eraId, onDone) {
+      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
+      if (isEraProtectedByBuru(oppBoard, eraId)) {
+        closeModal();
+        setMsg(`🛡️ 상대방의 [${ERAS[eraId].name}] 줄에 부루오 칩이 있어 방어되었어요!`, "warn");
+        return;
+      }
+      if (G.level === 1) oppBoard[eraId] = Array(ERAS[eraId].target1).fill(null);
+      else Object.keys(oppBoard).forEach(k => { if (k.startsWith(eraId + "_")) delete oppBoard[k]; });
+      closeModal();
+      setMsg(`💥 상대방의 [${ERAS[eraId].name}] 칩을 모두 버렸습니다!`, "bad");
+      onDone();
+    }
+
+    function checkLevel1Score(eraId) {
+      const myBoard = G.turn === 1 ? G.p1Board : G.p2Board;
+      if (myBoard[eraId].filter(Boolean).length >= ERAS[eraId].target1) {
+        let earned = ERAS[eraId].score1;
+        myBoard[eraId].forEach(c => { if (c) earned += (c.bonus || 0); });
+        if (G.turn === 1) G.p1Score += earned; else G.p2Score += earned;
+        myBoard[eraId] = Array(ERAS[eraId].target1).fill(null);
+        const pName = G.turn === 1 ? "이안이" : (G.mode === "ai" ? "블루 망고" : "아빠");
+        setMsg(`🎉 ${pName}가 [${ERAS[eraId].name}] 줄 완성! +${earned}점 획득하고 칸을 비웠어요!`, "good");
+      }
+    }
+
+    function checkLevel2Score(eraId) {
+      const myBoard = G.turn === 1 ? G.p1Board : G.p2Board;
+      const eraActive = Object.keys(L2_ACTIVE_CELLS).filter(k => k.startsWith(eraId));
+      if (eraActive.every(k => myBoard[k])) {
+        let earned = ERAS[eraId].score2;
+        eraActive.forEach(k => { earned += (myBoard[k]?.bonus || 0); delete myBoard[k]; });
+        if (G.turn === 1) G.p1Score += earned; else G.p2Score += earned;
+        const pName = G.turn === 1 ? "이안이" : (G.mode === "ai" ? "블루 망고" : "아빠");
+        setMsg(`🎉 ${pName}가 [${ERAS[eraId].name}] 시대 빙고 완성! +${earned}점 획득하고 칸을 비웠어요!`, "good");
+      }
+    }
+
+    function endGame() {
+      G.gameOver = true;
+      G.p1Score += Math.floor(countBoardChips(G.p1Board) / 3);
+      G.p2Score += Math.floor(countBoardChips(G.p2Board) / 3);
+      const winner = G.p1Score > G.p2Score ? "이안이" : (G.p1Score < G.p2Score ? (G.mode === "ai" ? "블루 망고" : "아빠") : "모두(동점)");
+      openModal("🏆 게임 종료!", `최종 점수: 이안이 ${G.p1Score}점 vs 상대 ${G.p2Score}점!\n승자: ${winner}!`, [
+        { text: "새 게임 시작", fn: startNewGame }
+      ]);
+      updateUI();
+    }
+
+    function countBoardChips(b) {
+      return G.level === 1 ? Object.values(b).reduce((a, c) => a + c.filter(Boolean).length, 0) : Object.keys(b).length;
+    }
+
+    function aiAutoPlay() {
+      if (G.gameOver || G.turn !== 2 || G.drawn.length === 0) return;
+      const chip = G.drawn[0];
+      let scored = false;
+      const prevScore = G.p2Score;
+
+      if (chip.isSpecial && chip.type === "trash") {
+        const eras = Object.keys(ERAS)
+          .filter(e => !isEraProtectedByBuru(G.p1Board, e))
+          .sort((a, b) => countEraChips(G.p1Board, b) - countEraChips(G.p1Board, a));
+        if (eras.length > 0 && countEraChips(G.p1Board, eras[0]) > 0) {
+          const targetEra = eras[0];
+          if (G.level === 1) G.p1Board[targetEra] = Array(ERAS[targetEra].target1).fill(null);
+          else Object.keys(G.p1Board).forEach(k => { if (k.startsWith(targetEra + "_")) delete G.p1Board[k]; });
+          setMsg(`💥 블루 망고가 다버려!로 이안이의 [${ERAS[targetEra].name}] 칩을 날렸어요!`, "bad");
+        } else {
+          setMsg("🛡️ 블루 망고가 다버려!를 썼지만 부루오 방어에 막혔어요!", "good");
+        }
+      } else if (chip.isSpecial && chip.type === "steal") {
+        let taken = 0;
+        if (G.level === 1) {
+          for (const e of Object.keys(ERAS)) {
+            if (isEraProtectedByBuru(G.p1Board, e)) continue;
+            for (let i = 0; i < G.p1Board[e].length && taken < 2; i++) {
+              const c = G.p1Board[e][i];
+              if (!c || c.isSpecial) continue;
+              G.p1Board[e][i] = null;
+              const emptyIdx = G.p2Board[e].findIndex(x => !x);
+              if (emptyIdx !== -1) { G.p2Board[e][emptyIdx] = c; checkLevel1Score(e); }
+              taken++;
+            }
+          }
+        } else {
+          for (const k of Object.keys(G.p1Board)) {
+            if (taken >= 2) break;
+            if (isEraProtectedByBuru(G.p1Board, k.split("_")[0]) || G.p1Board[k].isSpecial) continue;
+            const st = G.p1Board[k];
+            delete G.p1Board[k];
+            if (!G.p2Board[k]) { G.p2Board[k] = st; checkLevel2Score(k.split("_")[0]); }
+            taken++;
+          }
+        }
+        setMsg(taken > 0 ? `🫳 블루 망고가 내놔!로 칩 ${taken}개를 뺏어갔어요!` : "🛡️ 블루 망고의 내놔!가 부루오 방어에 막혔어요!", "warn");
+      } else if (G.level === 1) {
+        const eraId = chip.isSpecial ? (Object.keys(ERAS).find(e => G.p2Board[e].some(x => !x)) || "jos") : chip.era;
+        const emptyIdx = G.p2Board[eraId].findIndex(x => !x);
+        if (emptyIdx !== -1) {
+          G.p2Board[eraId][emptyIdx] = chip;
+          setMsg(`🟡 블루 망고가 '${chip.name}' 칩을 [${ERAS[eraId].name}] 칸에 놓았어요!`, "info");
+          checkLevel1Score(eraId);
+        }
+      } else {
+        let key = `${chip.era}_${chip.role}`;
+        if (chip.isSpecial) {
+          key = Object.keys(L2_ACTIVE_CELLS).find(k => !G.p2Board[k]) || "jos_king";
+        }
+        if (L2_ACTIVE_CELLS[key] && !G.p2Board[key]) {
+          G.p2Board[key] = chip;
+          const eName = ERAS[key.split("_")[0]].name;
+          setMsg(`🟡 블루 망고가 '${chip.name}' 칩을 [${eName}] 칸에 놓았어요!`, "info");
+          checkLevel2Score(key.split("_")[0]);
+        }
+      }
+
+      if (G.p2Score > prevScore) scored = true;
+      G.drawn.shift();
+      updateUI();
+
+      if (G.drawn.length > 0) setTimeout(aiAutoPlay, scored ? 1600 : 1250);
+      else setTimeout(afterChipPlaced, scored ? 1400 : 900);
+    }
+
+    function updateUI() {
+      document.getElementById("p1Score").textContent = `${G.p1Score}점`;
+      document.getElementById("p2Score").textContent = `${G.p2Score}점`;
+      document.getElementById("p1Card").classList.toggle("active-turn", G.turn === 1 && !G.gameOver);
+      document.getElementById("p2Card").classList.toggle("active-turn", G.turn === 2 && !G.gameOver);
+      document.getElementById("p1TurnTag").style.display = G.turn === 1 && !G.gameOver ? "block" : "none";
+      document.getElementById("p2TurnTag").style.display = G.turn === 2 && !G.gameOver ? "block" : "none";
+      document.getElementById("p1HoldCount").textContent = countBoardChips(G.p1Board);
+      document.getElementById("p2HoldCount").textContent = countBoardChips(G.p2Board);
+      document.getElementById("deckPill").textContent = `남은 칩 ${G.deck.length}개`;
+      document.getElementById("rollActionBtn").disabled = G.isRolling || G.drawn.length > 0 || (G.mode === "ai" && G.turn === 2);
+
+      renderTrack();
+      renderDrawnTray();
+      renderDualBoards();
+    }
+
+    function renderTrack() {
+      const track = document.getElementById("trackStones");
+      let html = "";
+      for (let i = 0; i <= 50; i += 2) {
+        const p1Here = G.p1Score >= i && G.p1Score < i + 2;
+        const p2Here = G.p2Score >= i && G.p2Score < i + 2;
+        html += `<div class="stone-cell ${p1Here ? "p1-here" : ""} ${p2Here ? "p2-here" : ""}">${i}</div>`;
+      }
+      track.innerHTML = html;
+    }
+
+    function renderDrawnTray() {
+      const tray = document.getElementById("drawnTray");
+      if (G.drawn.length === 0) {
+        tray.innerHTML = `<span style="font-size:13px; color:#6b7280; padding:10px 0; grid-column:1/-1;">주사위를 굴리면 여기에 칩이 나옵니다.</span>`;
+        return;
+      }
+      tray.innerHTML = G.drawn.map((c, idx) => {
+        const isSel = idx === G.selectedIdx;
+        if (c.isSpecial) {
+          return `
+            <div class="chip special sp-${c.type} ${isSel ? "selected" : ""}" data-chip-idx="${idx}">
+              <div style="font-size:18px;">${c.icon}</div>
+              <div class="chip-name" style="color:#fef08a;">${c.name}</div>
+              <div class="chip-num" style="color:#d1d5db;">스페셜</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="chip era-${c.era} ${isSel ? "selected" : ""}" data-chip-idx="${idx}">
+            ${c.bonus ? `<span class="chip-bonus">+${c.bonus}</span>` : ""}
+            <div class="chip-num">${c.n}번</div>
+            <div class="chip-name">${c.name}</div>
+            <span class="chip-role">${ROLES[c.role].name.split("/")[0]}</span>
+          </div>
+        `;
+      }).join("");
+
+      tray.querySelectorAll(".chip[data-chip-idx]").forEach(el => {
+        bindChipDrag(el, Number(el.dataset.chipIdx));
+      });
+    }
+
+    function bindChipDrag(el, idx) {
+      let startX = 0, startY = 0, dragging = false, ghost = null, lastHover = null;
+
+      el.addEventListener("pointerdown", (e) => {
+        if (G.gameOver || G.drawn.length === 0 || (G.mode === "ai" && G.turn === 2)) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        dragging = false;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (!el.hasPointerCapture(e.pointerId)) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!dragging && Math.hypot(dx, dy) > 6) {
+          dragging = true;
+          G.selectedIdx = idx;
+          el.classList.add("dragging");
+          ghost = el.cloneNode(true);
+          ghost.classList.remove("dragging", "selected");
+          ghost.classList.add("drag-ghost");
+          document.body.appendChild(ghost);
+        }
+        if (dragging && ghost) {
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+          if (lastHover) { lastHover.classList.remove("drag-over"); lastHover = null; }
+          const hits = document.elementsFromPoint(e.clientX, e.clientY);
+          const dropEl = hits.find(h => h.dataset && (h.dataset.dropEra || h.dataset.stealTarget || h.dataset.attackEra));
+          if (dropEl) {
+            dropEl.classList.add("drag-over");
+            lastHover = dropEl;
+          }
+        }
+      });
+
+      const finish = (e) => {
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        if (lastHover) { lastHover.classList.remove("drag-over"); lastHover = null; }
+        if (ghost) { ghost.remove(); ghost = null; }
+        el.classList.remove("dragging");
+
+        if (!dragging) {
+          selectDrawnChip(idx);
+          return;
+        }
+        dragging = false;
+        const hits = document.elementsFromPoint(e.clientX, e.clientY);
+        const stealEl = hits.find(h => h.dataset && h.dataset.stealTarget);
+        if (stealEl) {
+          if (G.level === 1) stealOpponentChip(stealEl.dataset.stealEra, Number(stealEl.dataset.stealIdx));
+          else stealOpponentChip(stealEl.dataset.stealKey);
+          return;
+        }
+        const attackEl = hits.find(h => h.dataset && h.dataset.attackEra);
+        if (attackEl) {
+          clickBoardSlot(attackEl.dataset.attackEra, null, Number(attackEl.dataset.attackOwner));
+          return;
+        }
+        const dropEl = hits.find(h => h.dataset && h.dataset.dropEra);
+        if (dropEl) {
+          const sIdx = dropEl.dataset.dropSlot !== undefined ? Number(dropEl.dataset.dropSlot) : undefined;
+          clickBoardSlot(dropEl.dataset.dropEra, dropEl.dataset.dropRole || null, Number(dropEl.dataset.dropOwner), sIdx);
+        }
+      };
+
+      el.addEventListener("pointerup", finish);
+      el.addEventListener("pointercancel", finish);
+    }
+
+    function renderDualBoards() {
+      const wrap = document.getElementById("boardsDualWrap");
+      const p2Name = G.mode === "ai" ? "🟡 블루 망고" : "🟡 아빠";
+      wrap.innerHTML = renderSingleBoard(1, "🔵 이안이", G.p1Board) + renderSingleBoard(2, p2Name, G.p2Board);
+    }
+
+    function renderSingleBoard(ownerNum, ownerLabel, boardData) {
+      const isMyTurnBoard = ownerNum === G.turn;
+      const isPlayerActive = !(G.mode === "ai" && G.turn === 2) && G.drawn.length > 0 && G.selectedIdx !== null;
+      const selChip = isPlayerActive ? G.drawn[G.selectedIdx] : null;
+      const canDropHere = isPlayerActive && isMyTurnBoard && (!selChip.isSpecial || selChip.type === "buru");
+      const canTrashOpp = isPlayerActive && !isMyTurnBoard && selChip && selChip.isSpecial && selChip.type === "trash";
+      const canStealOpp = isPlayerActive && !isMyTurnBoard && selChip && selChip.isSpecial && selChip.type === "steal";
+      const activeCls = isMyTurnBoard && !G.gameOver ? (ownerNum === 1 ? "active-board-p1" : "active-board-p2") : "";
+      const titleTxt = G.level === 1 ? `${ownerLabel} 시대 빙고판` : `${ownerLabel} 인물 빙고판`;
+      const turnBadge = isMyTurnBoard && !G.gameOver ? `<span style="font-size:11px; background:#3b82f6; color:#fff; padding:2px 8px; border-radius:999px; font-weight:800;">놓을 차례</span>` : `<span style="font-size:11px; color:#9ca3af;">상대 보드</span>`;
+
+      let html = `
+        <div class="board-container ${activeCls}">
+          <div class="board-header">
+            <h2 style="margin:0; font-size:16px; color:#fef08a;">${titleTxt}</h2>
+            ${turnBadge}
+          </div>
+      `;
+
+      if (G.level === 1) {
+        html += `<div class="level1-board">`;
+        Object.values(ERAS).forEach(e => {
+          const filledList = boardData[e.id] || [];
+          const isProt = isEraProtectedByBuru(boardData, e.id);
+          const canRowTrash = canTrashOpp && !isProt;
+          const rowAttackAttr = canRowTrash ? `data-attack-era="${e.id}" data-attack-owner="${ownerNum}" onclick="clickBoardSlot('${e.id}', null, ${ownerNum})"` : "";
+          const filledCount = filledList.filter(Boolean).length;
+          html += `
+            <div class="l1-row row-${e.id} ${canRowTrash ? "can-attack-row" : ""}" ${rowAttackAttr}>
+              <div class="l1-row-meta">
+                <div class="l1-era-title" style="color:${e.color};">${e.name}${isProt ? " 🛡️" : ""}</div>
+                <div class="l1-era-pts">${e.score1}점 (${filledCount}/${e.target1})</div>
+              </div>
+              <div class="l1-slots">
+          `;
+          for (let s = 0; s < e.target1; s++) {
+            const chip = filledList[s];
+            if (chip) {
+              const colorCls = chip.isSpecial ? `sp-${chip.type}` : `era-${chip.era}`;
+              const canStealThis = canStealOpp && !isProt && !chip.isSpecial;
+              const stealAttr = canStealThis ? `data-steal-target="1" data-steal-era="${e.id}" data-steal-idx="${s}" onclick="stealOpponentChip('${e.id}', ${s})"` : "";
+              html += `<div class="l1-slot filled ${colorCls} ${canStealThis ? "can-steal" : ""}" ${stealAttr}><span>${chip.name}</span>${chip.bonus ? `<span class="chip-bonus">+${chip.bonus}</span>` : ""}</div>`;
+            } else {
+              const dropAttr = canDropHere ? `data-drop-owner="${ownerNum}" data-drop-era="${e.id}" data-drop-slot="${s}"` : "";
+              html += `<div class="l1-slot ${canDropHere ? "can-drop" : ""}" ${dropAttr} onclick="clickBoardSlot('${e.id}', null, ${ownerNum}, ${s})">${canDropHere ? "+" : ""}</div>`;
+            }
+          }
+          html += `</div></div>`;
+        });
+        html += `</div>`;
+      } else {
+        html += `<div class="level2-grid"><div class="l2-head">시대\\분류</div>`;
+        Object.values(ROLES).forEach(r => { html += `<div class="l2-head">${r.icon} ${r.name.split("/")[0]}</div>`; });
+        Object.values(ERAS).forEach(e => {
+          const isProt = isEraProtectedByBuru(boardData, e.id);
+          const canRowTrash = canTrashOpp && !isProt;
+          const labelAttackAttr = canRowTrash ? `data-attack-era="${e.id}" data-attack-owner="${ownerNum}" onclick="clickBoardSlot('${e.id}', null, ${ownerNum})"` : "";
+          html += `<div class="l2-era-label ${canRowTrash ? "can-attack-row" : ""}" style="border-left-color:${e.color}; color:${e.color};" ${labelAttackAttr}>${e.name}${isProt ? " 🛡️" : ""}<span style="font-size:10px; color:#fbbf24;">${e.score2}점</span></div>`;
+          Object.values(ROLES).forEach(r => {
+            const key = `${e.id}_${r.id}`;
+            if (!L2_ACTIVE_CELLS[key]) {
+              html += `<div class="l2-cell disabled-cell"></div>`;
+            } else {
+              const chip = boardData[key];
+              if (chip) {
+                const colorCls = chip.isSpecial ? `sp-${chip.type}` : `era-${chip.era}`;
+                const canStealThis = canStealOpp && !isProt && !chip.isSpecial;
+                const stealAttr = canStealThis ? `data-steal-target="1" data-steal-key="${key}" onclick="stealOpponentChip('${key}')"` : "";
+                html += `<div class="l2-cell filled ${colorCls} ${canStealThis ? "can-steal" : ""}" ${stealAttr}><span>${chip.name}</span>${chip.bonus ? `<span class="chip-bonus">+${chip.bonus}</span>` : ""}</div>`;
+              } else {
+                const dropAttr = canDropHere ? `data-drop-owner="${ownerNum}" data-drop-era="${e.id}" data-drop-role="${r.id}"` : "";
+                html += `<div class="l2-cell ${canDropHere ? "can-drop" : ""}" ${dropAttr} onclick="clickBoardSlot('${e.id}','${r.id}', ${ownerNum})">${canDropHere ? "+" : ""}</div>`;
+              }
+            }
+          });
+        });
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    // ==========================================
+    // 3. 위인 퀴즈 (10문제)
+    // ==========================================
+    let quizState = { active: false, questions: [], idx: 0, score: 0, answered: false };
+
+    function initQuiz() {
+      const pool = [...HERO_DEFS].sort(() => Math.random() - 0.5).slice(0, 10);
+      quizState = { active: true, questions: pool, idx: 0, score: 0, answered: false };
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const body = document.getElementById("quizBody");
+      document.getElementById("quizScore").textContent = quizState.score;
+
+      if (quizState.idx >= quizState.questions.length) {
+        document.getElementById("quizProgress").textContent = "퀴즈 완료!";
+        body.innerHTML = `
+          <div style="text-align:center; padding:16px 0;">
+            <div style="font-size:48px;">🎉</div>
+            <h3 class="fun-font" style="font-size:24px; margin:8px 0; color:#fef08a;">총 ${quizState.score}점! (10문제 중 ${quizState.score / 10}개 정답)</h3>
+            <p style="color:#d1d5db;">이안이 정말 대단해요! 한 판 더 도전해 볼까요?</p>
+            <button class="btn btn-blue" onclick="initQuiz()">🔄 새 퀴즈 풀기</button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = quizState.questions[quizState.idx];
+      document.getElementById("quizProgress").textContent = `문제 ${quizState.idx + 1} / ${quizState.questions.length}`;
+      const wrongs = HERO_DEFS.filter(h => h.name !== q.name).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [q, ...wrongs].sort(() => Math.random() - 0.5);
+
+      body.innerHTML = `
+        <div style="background:#24252e; border-radius:14px; padding:16px; border-left:5px solid ${ERAS[q.era].color};">
+          <div style="font-size:12px; font-weight:800; color:${ERAS[q.era].color}; margin-bottom:6px;">[${ERAS[q.era].name} · ${ROLES[q.role].name}]</div>
+          <div style="font-size:18px; font-weight:700; line-height:1.5;">"${q.desc}"</div>
+          <div style="font-size:13px; color:#9ca3af; margin-top:6px;">이 설명에 맞는 위인은 누구일까요?</div>
+        </div>
+        <div class="quiz-options">
+          ${opts.map(o => `<button class="quiz-opt" onclick="answerQuiz(this, '${o.name}', '${q.name}')">${o.name}</button>`).join("")}
+        </div>
+        <div id="quizFeedback" style="margin-top:12px;"></div>
+      `;
+    }
+
+    function answerQuiz(btn, chosen, correct) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+      const isRight = chosen === correct;
+      if (isRight) quizState.score += 10;
+
+      document.querySelectorAll(".quiz-opt").forEach(b => {
+        if (b.textContent === correct) b.classList.add("correct");
+        else if (b === btn && !isRight) b.classList.add("wrong");
+      });
+      document.getElementById("quizScore").textContent = quizState.score;
+      document.getElementById("quizFeedback").innerHTML = `
+        <div class="msg-banner ${isRight ? "good" : "bad"}" style="margin-bottom:0;">
+          <span>${isRight ? "⭕ 정답이에요! (+10점)" : `❌ 아까워요! 정답은 '${correct}'이에요.`}</span>
+          <button class="btn btn-gold" onclick="quizState.idx++; quizState.answered=false; renderQuiz();">다음 →</button>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 4. 노래 순서 맞추기 (1절 ~ 5절)
+    // ==========================================
+    const SONG_VERSES = [
+      { id: 1, title: "1절 (고대)", lines: ["아름다운 이 땅에 금수강산에", "단군 할아버지가 터 잡으시고", "홍익인간 뜻으로 나라 세우니", "대대손손 훌륭한 인물도 많아"] },
+      { id: 2, title: "2절 (고구려·백제·신라)", lines: ["고구려 세운 동명왕 백제 온조왕", "알에서 나온 혁거세", "만주 벌판 달려라 광개토대왕", "신라 장군 이사부"] },
+      { id: 3, title: "3절 (고려)", lines: ["황금을 보기를 돌같이 하라", "최영 장군의 말씀 받들자", "거란을 물리친 강감찬 장군", "목화씨를 가져온 문익점"] },
+      { id: 4, title: "4절 (조선)", lines: ["한글을 만드신 세종대왕", "거북선으로 지킨 이순신 장군", "측우기 만든 장영실", "대동여지도 김정호"] },
+      { id: 5, title: "5절 (근현대)", lines: ["녹두장군 전봉준", "하얼빈의 안중근 의사", "삼일 만세 유관순 누나", "어린이날 만든 방정환"] }
+    ];
+
+    let songState = { initialized: false, verseIdx: 0, placed: [], pool: [] };
+
+    function initSong(vId) {
+      songState.initialized = true;
+      songState.verseIdx = vId - 1;
+      const v = SONG_VERSES[songState.verseIdx];
+      songState.placed = Array(v.lines.length).fill(null);
+      songState.pool = v.lines.map((txt, i) => ({ txt, origIdx: i, used: false })).sort(() => Math.random() - 0.5);
+      renderSong();
+    }
+
+    function renderSong() {
+      const btnWrap = document.getElementById("songVerseBtns");
+      btnWrap.innerHTML = SONG_VERSES.map((v, i) =>
+        `<button class="pill-btn ${i === songState.verseIdx ? "active" : ""}" onclick="initSong(${v.id})">${v.id}절</button>`
+      ).join("");
+
+      const v = SONG_VERSES[songState.verseIdx];
+      const allFilled = songState.placed.every(x => x !== null);
+      const isCorrect = allFilled && songState.placed.every((x, i) => x.origIdx === i);
+
+      let html = `<div class="song-slots">`;
+      v.lines.forEach((_, i) => {
+        const item = songState.placed[i];
+        html += `
+          <div class="song-slot ${item ? "filled" : ""}" onclick="removeSongLine(${i})">
+            <span style="color:#fbbf24; font-weight:800;">${i + 1}.</span>
+            <span>${item ? item.txt : "아래에서 가사를 골라 눌러 주세요"}</span>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      if (allFilled) {
+        html += `
+          <div class="msg-banner ${isCorrect ? "good" : "bad"}">
+            <span>${isCorrect ? "🎵 완벽해요! 노래 순서가 딱 맞아요!" : "😅 순서가 조금 달라요! 칸을 눌러 다시 맞춰 보세요."}</span>
+            <button class="btn btn-gold" onclick="initSong(${v.id})">다시 풀기</button>
+          </div>
+        `;
+      }
+
+      html += `<div class="song-pool">`;
+      songState.pool.forEach((p, idx) => {
+        html += `<button class="song-chip ${p.used ? "used" : ""}" onclick="pickSongLine(${idx})">${p.txt}</button>`;
+      });
+      html += `</div>`;
+
+      document.getElementById("songArea").innerHTML = html;
+    }
+
+    function pickSongLine(poolIdx) {
+      const emptySlot = songState.placed.findIndex(x => x === null);
+      if (emptySlot === -1) return;
+      songState.pool[poolIdx].used = true;
+      songState.placed[emptySlot] = songState.pool[poolIdx];
+      renderSong();
+    }
+
+    function removeSongLine(slotIdx) {
+      const item = songState.placed[slotIdx];
+      if (!item) return;
+      item.used = false;
+      songState.placed[slotIdx] = null;
+      renderSong();
+    }
+
+    // ==========================================
+    // 5. 위인 도감
+    // ==========================================
+    let dictEra = "all";
+
+    function setDictEra(era, btn) {
+      dictEra = era;
+      document.querySelectorAll("#dictFilterBtns .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderDict();
+    }
+
+    function renderDict() {
+      const q = (document.getElementById("dictSearch").value || "").trim().toLowerCase();
+      const filtered = HERO_DEFS.filter(h => {
+        if (dictEra !== "all" && h.era !== dictEra) return false;
+        if (q && !h.name.toLowerCase().includes(q) && !h.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("dictGrid").innerHTML = filtered.map(h => `
+        <div class="dict-item era-${h.era}">
+          ${h.bonus ? `<span class="chip-bonus">+${h.bonus}</span>` : ""}
+          <div style="font-size:11px; color:${ERAS[h.era].color}; font-weight:800;">#${h.n} · ${ERAS[h.era].name} · ${ROLES[h.role].icon}</div>
+          <div class="fun-font" style="font-size:17px; color:#fef08a;">${h.name}</div>
+          <div style="font-size:12px; color:#d1d5db; line-height:1.35;">${h.desc}</div>
+        </div>
+      `).join("") || `<div style="color:#9ca3af; grid-column:1/-1;">검색 결과가 없어요.</div>`;
+    }
+
+    // ==========================================
+    // 모달 관리 & 초기 실행
+    // ==========================================
+    function openModal(title, desc, buttons) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalDesc").textContent = desc;
+      const acts = document.getElementById("modalActions");
+      acts.innerHTML = buttons.map((b, i) => `<button class="btn btn-blue" id="modalBtn${i}">${b.text}</button>`).join("");
+      buttons.forEach((b, i) => { document.getElementById(`modalBtn${i}`).onclick = b.fn; });
+      document.getElementById("specialModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("specialModal").classList.remove("open");
+    }
+
+    startNewGame();
+  </script>
+</body>
+</html>

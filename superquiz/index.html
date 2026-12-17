@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#150e33">
+<title>슈퍼퀴즈 · 8가지 퀴즈</title>
+<style>
+  :root{
+    --bg:#150e33;
+    --panel:rgba(255,255,255,.07);
+    --panel-line:rgba(255,255,255,.14);
+    --gold:#ffd233;
+    --pink:#ff4d8d;
+    --cyan:#38e1ff;
+    --mint:#2fe08a;
+    --red:#ff5a5a;
+    --ink:#171029;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  button{font-family:inherit;-webkit-user-select:none;user-select:none}
+  body{
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+    color:#fff;background:var(--bg);min-height:100vh;overflow-x:hidden;
+    padding-bottom:calc(26px + env(safe-area-inset-bottom));
+    background-image:
+      radial-gradient(700px 380px at 12% -4%, rgba(255,77,141,.30), transparent 70%),
+      radial-gradient(760px 420px at 92% 4%, rgba(56,225,255,.20), transparent 70%),
+      linear-gradient(180deg,#221452 0%, #170f36 55%, #110a28 100%);
+    background-attachment:fixed;
+  }
+  h1,h2,h3,h4,.jua,.big,.score-num{font-family:"Jua","Pretendard",sans-serif;letter-spacing:-.01em;font-weight:400}
+  .wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .logo{
+    width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;
+    background:linear-gradient(135deg,#ffd233,#ff8a3d);box-shadow:0 6px 18px rgba(255,160,60,.35)
+  }
+  .brand h1{margin:0;font-size:21px;line-height:1.1;color:#fff}
+  .brand p{margin:1px 0 0;font-size:12px;color:#bdb4e6;letter-spacing:.06em}
+  .icon-btn{
+    width:46px;height:46px;border-radius:15px;border:1px solid var(--panel-line);
+    background:var(--panel);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center
+  }
+  .icon-btn:active{transform:scale(.95)}
+
+  /* ---------- screens ---------- */
+  .screen{animation:fade .28s ease}
+  .screen[hidden]{display:none!important}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- home ---------- */
+  .hero{text-align:center;margin:0 0 10px}
+  .pill{
+    display:inline-block;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;
+    color:#2a1a00;background:linear-gradient(135deg,#ffe259,#ffb347);box-shadow:0 6px 16px rgba(255,180,60,.3)
+  }
+  .hero h2{margin:10px 0 3px;font-size:25px;line-height:1.2}
+  .hero p{margin:0;color:#c2b9ea;font-size:13px;line-height:1.45}
+
+  .sec-title{margin:0 0 7px;font-size:13px;color:#cfc7f2;font-weight:700;letter-spacing:.02em}
+  .genres{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+  .genre-card{
+    position:relative;text-align:left;padding:9px 11px 8px;border-radius:16px;cursor:pointer;color:#fff;
+    background:var(--panel);border:2px solid var(--panel-line);
+    display:flex;flex-direction:column;gap:0;transition:transform .12s,border-color .12s,box-shadow .12s
+  }
+  .genre-card:active{transform:scale(.98)}
+  .genre-card .g-emoji{font-size:20px;line-height:1.1}
+  .genre-card .g-name{font-family:"Jua",sans-serif;font-size:15px;line-height:1.25}
+  .genre-card .g-meta{font-size:11px;color:#c2b9ea;line-height:1.3}
+  .genre-card .g-best{font-size:11px;color:var(--gold);min-height:13px;line-height:1.3}
+  .genre-card.on{
+    border-color:var(--gold);
+    background:linear-gradient(160deg,rgba(255,210,51,.20),rgba(255,77,141,.13));
+    box-shadow:0 10px 26px rgba(255,190,60,.22), inset 0 0 0 1px rgba(255,210,51,.35)
+  }
+  .genre-card.off{opacity:.45;cursor:default}
+  .genre-card .g-tick{position:absolute;top:9px;right:10px;font-size:13px;opacity:0}
+  .genre-card.on .g-tick{opacity:1}
+
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+  .mode-card{
+    text-align:left;padding:11px 11px;border-radius:16px;cursor:pointer;color:#fff;
+    background:var(--panel);border:2px solid var(--panel-line);display:flex;flex-direction:column;gap:3px;
+    transition:transform .12s,border-color .12s,box-shadow .12s
+  }
+  .mode-card:active{transform:scale(.98)}
+  .mode-card .mode-emoji{font-size:20px;line-height:1.1}
+  .mode-card .mode-title{font-family:"Jua",sans-serif;font-size:15px}
+  .mode-card .mode-desc{font-size:11px;color:#c2b9ea;line-height:1.35}
+  .mode-card.on{
+    border-color:var(--cyan);
+    background:linear-gradient(160deg,rgba(56,225,255,.22),rgba(56,120,255,.10));
+    box-shadow:0 8px 20px rgba(56,225,255,.2)
+  }
+
+  .start-btn{
+    width:100%;padding:17px 10px;border:0;border-radius:20px;cursor:pointer;
+    font-family:"Jua",sans-serif;font-size:23px;color:#3a2200;
+    background:linear-gradient(135deg,#ffe259,#ffa53d);
+    box-shadow:0 14px 30px rgba(255,170,50,.35), inset 0 -3px 0 rgba(0,0,0,.12);
+    animation:bob 2.4s ease-in-out infinite
+  }
+  .start-btn:active{transform:translateY(2px) scale(.99);animation:none}
+  .start-btn[disabled]{opacity:.5;animation:none;cursor:default}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+  .best-row{margin:10px 0 0;text-align:center;font-size:13px;color:#c2b9ea}
+  .best-row b{color:var(--gold);font-size:15px}
+  .foot{margin:14px 0 0;text-align:center;font-size:11.5px;color:#8f86bb;line-height:1.55}
+
+  /* ---------- game ---------- */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+  .hud-left{flex:1;min-width:0}
+  .qnum-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .qnum{font-family:"Jua",sans-serif;font-size:15px;color:#d9d2f7}
+  .tier{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--panel-line)}
+  .tier.easy{color:#9df7c8;border-color:rgba(47,224,138,.5);background:rgba(47,224,138,.14)}
+  .tier.med{color:#bde8a0;border-color:rgba(140,220,110,.5);background:rgba(140,220,110,.14)}
+  .tier.hard{color:#ffb3a0;border-color:rgba(255,110,80,.5);background:rgba(255,110,80,.16)}
+  .progress{height:9px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#38e1ff,#2fe08a);transition:width .25s}
+  .hud-right{display:flex;align-items:center;gap:8px;flex:none}
+  .score-chip{
+    font-family:"Jua",sans-serif;font-size:17px;padding:8px 12px;border-radius:14px;
+    background:rgba(255,210,51,.16);border:1px solid rgba(255,210,51,.45);color:#ffe680
+  }
+  .streak{font-family:"Jua",sans-serif;font-size:14px;color:#ffb0c8;min-width:0}
+  .streak.pop{animation:pop .4s ease}
+  @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+  .topbar{
+    display:flex;align-items:center;gap:8px;margin:0 0 10px;position:sticky;top:0;z-index:20;
+    padding:6px 0 8px;background:linear-gradient(180deg,#150e33 72%,rgba(21,14,51,0))
+  }
+  .nav-btn{
+    padding:9px 13px;border-radius:14px;border:1px solid var(--panel-line);cursor:pointer;
+    background:rgba(255,255,255,.10);color:#ece8ff;font-family:"Jua",sans-serif;font-size:15px;
+    transition:transform .1s,background .15s
+  }
+  .nav-btn:active{transform:scale(.97)}
+  .nav-btn.home{background:rgba(120,200,255,.16);border-color:rgba(120,200,255,.45);color:#d8f2ff}
+  .nav-btn.quit{margin-left:auto;background:rgba(255,110,110,.14);border-color:rgba(255,120,120,.45);color:#ffd3d3}
+
+  .qask{
+    text-align:center;font-family:"Jua",sans-serif;font-size:19px;line-height:1.35;color:#fff;
+    margin:2px 0 10px;min-height:26px
+  }
+  .board{display:block}
+  .flag-area{position:relative;display:flex;justify-content:center;align-items:center;margin:2px auto 6px;width:100%}
+  .flag-hold{position:relative;display:flex}
+  .flag-frame{
+    background:#fff;border-radius:22px;padding:12px;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.25) inset
+  }
+  .flag-frame.art{background:rgba(255,255,255,.06);padding:0;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .flag-frame svg{
+    width:100%;height:100%;display:block;border-radius:8px;
+    box-shadow:0 0 0 1px rgba(17,12,40,.18)
+  }
+  .flag-frame.art svg{border-radius:22px;box-shadow:none}
+  .flag-frame.photo{background:linear-gradient(160deg,#100c2e,#1b1440);padding:0;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .quiz-photo{
+    width:100%;height:100%;display:block;border-radius:22px;cursor:zoom-in;
+    background-repeat:no-repeat;background-size:500% 400%;background-position:0 0
+  }
+  .count{
+    position:absolute;top:-12px;right:-8px;width:62px;height:62px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"DSEG7 Classic","Jua",sans-serif;font-size:30px;color:#33220a;
+    background:linear-gradient(160deg,#ffe877,#ffb63d);
+    box-shadow:0 8px 20px rgba(255,170,60,.45), 0 0 0 4px rgba(21,14,51,.85);
+    transition:transform .1s
+  }
+  .count.hot{background:linear-gradient(160deg,#ff9a9a,#ff4d4d);color:#fff;animation:beat .5s ease-in-out infinite}
+  .count.off{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 0 0 4px rgba(21,14,51,.85)}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+  .timer-bar{height:13px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 14px}
+  .timer-bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2fe08a,#ffd233)}
+
+  .answer-area{min-height:120px}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice{
+    padding:20px 8px;border-radius:18px;border:2px solid var(--panel-line);background:rgba(255,255,255,.08);
+    color:#fff;font-family:"Jua",sans-serif;font-size:21px;cursor:pointer;line-height:1.2;
+    transition:transform .1s,background .15s,border-color .15s
+  }
+  .choice:active{transform:scale(.97)}
+  .choice.sm{font-size:18px}
+  .choice.xs{font-size:15.5px}
+  .choice.ok{background:linear-gradient(160deg,#2fe08a,#12b56a);border-color:#9df7c8;color:#08301e}
+  .choice.ng{background:linear-gradient(160deg,#ff7b7b,#e03a3a);border-color:#ffc3c3;color:#3a0d0d}
+  .choice:disabled{opacity:1}
+
+  .big-btn{
+    width:100%;padding:18px;border-radius:20px;border:0;cursor:pointer;
+    font-family:"Jua",sans-serif;font-size:21px;color:#2a1a00;
+    background:linear-gradient(135deg,#ffe259,#ffb347);box-shadow:0 12px 26px rgba(255,170,60,.3)
+  }
+  .big-btn:active{transform:translateY(2px)}
+  .big-btn[hidden]{display:none!important}
+  .big-btn.next{background:linear-gradient(135deg,#7fd8ff,#38b6ff);color:#03253a;box-shadow:0 12px 26px rgba(56,180,255,.3);margin-top:12px}
+
+  .reveal-card{
+    margin-top:4px;padding:16px;border-radius:22px;
+    background:linear-gradient(170deg,rgba(255,255,255,.12),rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.28);
+    animation:fade .25s ease
+  }
+  .reveal-card[hidden]{display:none!important}
+  .rv-name{font-family:"Jua",sans-serif;font-size:30px;line-height:1.15;color:#ffe680}
+  .rv-meta{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 10px}
+  .rv-meta span{
+    font-size:13px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.16)
+  }
+  .rv-fact{margin:0;font-size:14.5px;line-height:1.55;color:#e6e0ff}
+  .judge{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .judge[hidden]{display:none!important}
+  .jbtn{
+    padding:18px 6px;border-radius:18px;border:0;cursor:pointer;font-family:"Jua",sans-serif;font-size:19px
+  }
+  .jbtn:active{transform:scale(.97)}
+  .jbtn.yes{background:linear-gradient(160deg,#4ff0a0,#10b56a);color:#04301d;box-shadow:0 10px 22px rgba(30,200,120,.28)}
+  .jbtn.no{background:linear-gradient(160deg,#ff8a8a,#e23b3b);color:#3a0a0a;box-shadow:0 10px 22px rgba(230,60,60,.25)}
+
+  /* ---------- stage clear ---------- */
+  .stage-wrap{position:relative;text-align:center;padding:18px 4px 6px;overflow:hidden}
+  .stage-emoji{font-size:74px;line-height:1;animation:bounceIn .6s ease}
+  @keyframes bounceIn{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+  .stage-wrap h2{margin:10px 0 4px;font-size:29px;line-height:1.25}
+  .stage-wrap p{margin:0;font-size:15px;color:#d7d0f5;line-height:1.5}
+  .stage-badge{
+    display:inline-block;margin:16px 0 6px;padding:10px 18px;border-radius:999px;font-family:"Jua",sans-serif;font-size:19px;
+    background:rgba(255,210,51,.16);border:1px solid rgba(255,210,51,.5);color:#ffe680
+  }
+  .stage-bar{margin:16px auto 6px;max-width:420px}
+  .stage-bar .track{height:14px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .stage-bar .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2fe08a,#ffe259);transition:width .4s}
+  .stage-count{margin:8px 0 0;font-family:"Jua",sans-serif;font-size:16px;color:#cfc7f2}
+  .stage-wrap .big-btn{margin-top:22px}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:.9;animation:fall 1.5s ease-in forwards}
+  @keyframes fall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(320px) rotate(420deg);opacity:0}}
+  .confetti i:nth-child(1){left:6%;background:#ffd233;animation-delay:.02s}
+  .confetti i:nth-child(2){left:16%;background:#ff4d8d;animation-delay:.12s}
+  .confetti i:nth-child(3){left:26%;background:#38e1ff;animation-delay:.06s}
+  .confetti i:nth-child(4){left:36%;background:#2fe08a;animation-delay:.2s}
+  .confetti i:nth-child(5){left:46%;background:#ffd233;animation-delay:.1s}
+  .confetti i:nth-child(6){left:56%;background:#ff4d8d;animation-delay:.24s}
+  .confetti i:nth-child(7){left:66%;background:#38e1ff;animation-delay:.04s}
+  .confetti i:nth-child(8){left:76%;background:#2fe08a;animation-delay:.18s}
+  .confetti i:nth-child(9){left:86%;background:#ffd233;animation-delay:.14s}
+  .confetti i:nth-child(10){left:94%;background:#ff4d8d;animation-delay:.08s}
+  .confetti i:nth-child(11){left:11%;background:#38e1ff;animation-delay:.3s}
+  .confetti i:nth-child(12){left:81%;background:#2fe08a;animation-delay:.34s}
+
+  /* ---------- result ---------- */
+  .result-wrap{text-align:center;padding-top:6px}
+  .result-wrap h2{margin:0 0 2px;font-size:26px}
+  .stars{font-size:34px;letter-spacing:6px;margin:10px 0 2px;min-height:40px}
+  .score-big{margin:6px 0 0;font-family:"Jua",sans-serif;font-size:64px;line-height:1}
+  .score-big small{font-size:22px;color:#bdb4e6}
+  .rmsg{margin:8px 0 0;font-size:15px;color:#d7d0f5;line-height:1.5}
+  .rbest{margin:14px auto 0;display:inline-block;font-size:13.5px;padding:9px 16px;border-radius:999px;
+    background:rgba(255,210,51,.14);border:1px solid rgba(255,210,51,.4);color:#ffe680}
+  .wrong-box{margin:18px 0 0;text-align:left;background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;padding:14px}
+  .wrong-box[hidden]{display:none!important}
+  .wrong-box h3{margin:0 0 10px;font-size:14px;color:#cfc7f2}
+  .wrong-list{display:flex;flex-direction:column;gap:9px}
+  .wrong-item{display:flex;align-items:center;gap:11px}
+  .wrong-item .mini{
+    width:64px;height:48px;background:#0e0a26;border-radius:7px;padding:0;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden
+  }
+  .wrong-item .mini .quiz-photo{border-radius:5px;cursor:default}
+  .wrong-item .mini svg{width:100%;height:100%;display:block;border-radius:4px;box-shadow:0 0 0 1px rgba(17,12,40,.14)}
+  .wrong-item .mini img{width:100%;height:100%;display:block;object-fit:contain;border-radius:4px}
+
+  /* ---------- photo zoom ---------- */
+  .zoom{
+    position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    background:rgba(6,4,20,.96);padding:18px;animation:fade .18s ease
+  }
+  .zoom[hidden]{display:none!important}
+  .zoom .zoom-photo{
+    background-repeat:no-repeat;background-size:500% 400%;border-radius:18px;
+    box-shadow:0 20px 50px rgba(0,0,0,.6)
+  }
+  .zoom .zoom-close{
+    position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;
+    border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:44px;text-align:center;cursor:pointer
+  }
+  .zoom .zoom-name{
+    position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;
+    font-family:"Jua",sans-serif;font-size:18px;color:#ffe680
+  }
+  .wrong-item .wn{font-family:"Jua",sans-serif;font-size:16px}
+  .wrong-item .wc{font-size:12px;color:#a99fd4}
+
+  .rbtns{display:grid;gap:10px;margin:18px 0 0}
+  .rbtns .big-btn.retry{background:linear-gradient(135deg,#ff9ecb,#ff4d8d);color:#3a0018;box-shadow:0 12px 26px rgba(255,77,141,.3)}
+  .rbtns .big-btn.new{background:linear-gradient(135deg,#ffe259,#ffa53d)}
+  .rbtns .big-btn.home{background:rgba(255,255,255,.09);color:#fff;border:2px solid var(--panel-line);box-shadow:none}
+
+  /* ---------- wide ---------- */
+  @media (min-width:820px){
+    .wrap{padding-top:18px}
+    .board{
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,.94fr);
+      grid-template-areas:"ask ask" "flag answers" "timer answers";
+      column-gap:26px;align-items:start
+    }
+    .qask{grid-area:ask}
+    .flag-area{grid-area:flag;margin-top:10px}
+    .timer-bar{grid-area:timer;margin:16px 0 0}
+    .answer-area{grid-area:answers;padding-top:6px}
+    .reveal-card{margin-top:0}
+    .home-inner{max-width:760px;margin:0 auto}
+    .hero h2{font-size:34px}
+    .genres{grid-template-columns:repeat(4,1fr)}
+    .count{width:72px;height:72px;font-size:34px;right:-16px}
+    .stage-wrap{padding-top:60px}
+    .stage-emoji{font-size:96px}
+    .stage-wrap h2{font-size:38px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🎯</div>
+      <div>
+        <h1>슈퍼퀴즈</h1>
+        <p>8가지 퀴즈</p>
+      </div>
+    </div>
+    <button id="soundBtn" class="icon-btn" aria-label="소리 켜기/끄기">🔊</button>
+  </header>
+
+  <!-- ================= HOME ================= -->
+  <section id="home" class="screen">
+    <div class="home-inner">
+      <div class="hero">
+        <span class="pill">쉬움 20 → 보통 20 → 어려움 20</span>
+        <h2>오늘은 어떤 퀴즈?</h2>
+        <p>한 장르를 골라 60문제를 끝까지 풀어 봐요!</p>
+      </div>
+
+      <h3 class="sec-title">장르 고르기</h3>
+      <div class="genres" id="genreGrid">
+        <button class="genre-card on" data-genre="flags">
+          <span class="g-tick">✓</span>
+          <span class="g-emoji">🏁</span>
+          <span class="g-name">국기</span>
+          <span class="g-meta" data-meta="flags">60문제</span>
+          <span class="g-best" data-best="flags"></span>
+        </button>
+        <button class="genre-card" data-genre="cars">
+          <span class="g-tick">✓</span>
+          <span class="g-emoji">🚒</span>
+          <span class="g-name">자동차 종류</span>
+          <span class="g-meta" data-meta="cars">60문제</span>
+          <span class="g-best" data-best="cars"></span>
+        </button>
+        <button class="genre-card" data-genre="animals">
+          <span class="g-tick">✓</span>
+          <span class="g-emoji">🦁</span>
+          <span class="g-name">동물</span>
+          <span class="g-meta" data-meta="animals">60문제</span>
+          <span class="g-best" data-best="animals"></span>
+        </button>
+        <button class="genre-card" data-genre="sea">
+          <span class="g-tick">✓</span>
+          <span class="g-emoji">🐋</span>
+          <span class="g-name">바다 생물</span>
+          <span class="g-meta" data-meta="sea">60문제</span>
+          <span class="g-best" data-best="sea"></span>
+        </button>
+        <button class="genre-card" data-genre="plants">
+          <span class="g-tick">✓</span>
+          <span class="g-emoji">🌻</span>
+          <span class="g-name">식물</span>
+          <span class="g-meta" data-meta="plants">60문제</span>
+          <span class="g-best" data-best="plants"></span>
+        </button>
+        <button class="genre-card" data-genre="fruits">
+          <span class="g-tick">✓</span>
+          <span class="g-emoji">🍓</span>
+          <span class="g-name">과일</span>
+          <span class="g-meta" data-meta="fruits">60문제</span>
+          <span class="g-best" data-best="fruits"></span>
+        </button>
+        <button class="genre-card" data-genre="capitals">
+          <span class="g-tick">✓</span>
+          <span class="g-emoji">🏛️</span>
+          <span class="g-name">수도</span>
+          <span class="g-meta" data-meta="capitals">60문제</span>
+          <span class="g-best" data-best="capitals"></span>
+        </button>
+        <button class="genre-card" data-genre="people">
+          <span class="g-tick">✓</span>
+          <span class="g-emoji">👑</span>
+          <span class="g-name">인물 · 위인</span>
+          <span class="g-meta" data-meta="people">60문제</span>
+          <span class="g-best" data-best="people"></span>
+        </button>
+      </div>
+
+      <h3 class="sec-title">푸는 방법</h3>
+      <div class="modes">
+        <button class="mode-card on" data-mode="super">
+          <span class="mode-emoji">🎬</span>
+          <span class="mode-title">슈퍼퀴즈 모드</span>
+          <span class="mode-desc">10초 안에 말로 맞히고 정답 보기</span>
+        </button>
+        <button class="mode-card" data-mode="choice">
+          <span class="mode-emoji">👆</span>
+          <span class="mode-title">4지선다 퀴즈</span>
+          <span class="mode-desc">네 개 중에 하나를 톡!</span>
+        </button>
+      </div>
+
+      <button id="startBtn" class="start-btn">🏁 국기 퀴즈 시작!</button>
+      <div class="best-row" id="bestRow"></div>
+
+      <p class="foot">쉬움을 다 풀면 보통, 보통을 다 풀면 어려움!<br>60문제를 모두 맞히면 그 장르 완성 🏆</p>
+    </div>
+  </section>
+
+  <!-- ================= STAGE CLEAR ================= -->
+  <section id="stage" class="screen" hidden>
+    <div class="stage-wrap">
+      <div class="topbar">
+        <button id="stageHomeBtn" class="nav-btn home">🏠 홈</button>
+        <button id="stageQuitBtn" class="nav-btn quit">그만두기</button>
+      </div>
+      <div class="confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="stage-emoji" id="stEmoji">🌱</div>
+      <h2 id="stTitle">쉬움 20문제 통과!</h2>
+      <p id="stSub">다음은 보통! 21번부터 이어서 풀어요.</p>
+      <div class="stage-badge" id="stBadge">🌿 보통</div>
+      <div class="stage-bar">
+        <div class="track"><i id="stBar"></i></div>
+        <p class="stage-count" id="stCount">20 / 60</p>
+      </div>
+      <button id="contBtn" class="big-btn">계속하기 →</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game" class="screen" hidden>
+    <div class="topbar">
+      <button id="gameHomeBtn" class="nav-btn home">🏠 홈</button>
+      <button id="quitBtn" class="nav-btn quit">그만두기</button>
+    </div>
+    <div class="hud">
+      <div class="hud-left">
+        <div class="qnum-row">
+          <span class="qnum" id="qnum">1 / 60</span>
+          <span class="tier easy" id="tierBadge">🌱 쉬움</span>
+        </div>
+        <div class="progress"><i id="pbar"></i></div>
+      </div>
+      <div class="hud-right">
+        <span class="streak" id="streak"></span>
+        <span class="score-chip">⭐ <b id="score">0</b></span>
+      </div>
+    </div>
+
+    <div class="board">
+      <div class="qask" id="qask"></div>
+      <div class="flag-area" id="flagArea">
+        <div class="flag-hold" id="flagHold">
+          <div class="flag-frame" id="flagFrame"></div>
+          <div class="count" id="count">10</div>
+        </div>
+      </div>
+
+      <div class="timer-bar"><i id="timerBar"></i></div>
+
+      <div class="answer-area">
+        <div class="choices" id="choiceGrid" hidden></div>
+        <button id="revealBtn" class="big-btn">정답 바로 보기!</button>
+
+        <div class="reveal-card" id="reveal" hidden>
+          <div class="rv-name" id="rvName"></div>
+          <div class="rv-meta">
+            <span id="rvSub"></span>
+            <span id="rvTier"></span>
+          </div>
+          <p class="rv-fact" id="rvFact"></p>
+          <div class="judge" id="judge" hidden>
+            <button id="yesBtn" class="jbtn yes">⭕ 맞혔어요!</button>
+            <button id="noBtn" class="jbtn no">❌ 아쉬워요!</button>
+          </div>
+          <button id="nextBtn" class="big-btn next" hidden>다음 문제 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="result" class="screen" hidden>
+    <div class="result-wrap">
+      <h2 id="rTitle">한 판 끝!</h2>
+      <div class="stars" id="rStars"></div>
+      <div class="score-big" id="rScore">0 <small>/ 60</small></div>
+      <p class="rmsg" id="rMsg"></p>
+      <div class="rbest" id="rBest"></div>
+
+      <div class="wrong-box" id="wrongBox" hidden>
+        <h3 id="wrongTitle">이 문제는 다시 한번!</h3>
+        <div class="wrong-list" id="wrongList"></div>
+      </div>
+
+      <div class="rbtns">
+        <button id="retryBtn" class="big-btn retry" hidden>틀린 문제 다시 풀기</button>
+        <button id="newBtn" class="big-btn new">처음부터 다시</button>
+        <button id="homeBtn" class="big-btn home">다른 장르 고르기</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="zoom" id="zoom" hidden>
+  <div id="zoomImg" class="zoom-photo"></div>
+  <div class="zoom-name" id="zoomName"></div>
+  <button class="zoom-close" id="zoomClose" aria-label="닫기">✕</button>
+</div>
+
+<script>
+window.__GENRES__ = [{"id":"flags","emoji":"🏁","name":"국기","desc":"국기를 보고 나라 이름 맞히기","ask":"이 국기는 어느 나라일까요?","frame":"art","items":[{"i":"kr","t":"easy","n":"대한민국","s":"서울 · 아시아","p":"이 국기는 어느 나라일까요?","f":"가운데 태극 문양은 '음'과 '양'이 서로 어울린다는 뜻이에요.","sp":"img/flags/s1.png","c":0,"r":0},{"i":"us","t":"easy","n":"미국","s":"워싱턴 D.C. · 북아메리카","p":"이 국기는 어느 나라일까요?","f":"줄무늬 13개는 처음 독립한 13개 주, 별 50개는 지금의 50개 주를 나타내요.","sp":"img/flags/s1.png","c":1,"r":0},{"i":"jp","t":"easy","n":"일본","s":"도쿄 · 아시아","p":"이 국기는 어느 나라일까요?","f":"하얀 바탕 한가운데 빨간 동그라미는 '해'를 뜻해요.","sp":"img/flags/s1.png","c":2,"r":0},{"i":"gb","t":"easy","n":"영국","s":"런던 · 유럽","p":"이 국기는 어느 나라일까요?","f":"잉글랜드·스코틀랜드·아일랜드의 십자가가 하나로 합쳐진 국기예요.","sp":"img/flags/s1.png","c":3,"r":0},{"i":"fr","t":"easy","n":"프랑스","s":"파리 · 유럽","p":"이 국기는 어느 나라일까요?","f":"파랑·하양·빨강 세로줄은 자유·평등·사랑을 뜻해요.","sp":"img/flags/s1.png","c":4,"r":0},{"i":"de","t":"easy","n":"독일","s":"베를린 · 유럽","p":"이 국기는 어느 나라일까요?","f":"검정·빨강·노랑은 어두운 밤을 지나 아침 햇살로 간다는 뜻이래요.","sp":"img/flags/s1.png","c":0,"r":1},{"i":"it","t":"easy","n":"이탈리아","s":"로마 · 유럽","p":"이 국기는 어느 나라일까요?","f":"초록·하양·빨강 세로줄! 피자 마르게리타 색과 같다고 해요.","sp":"img/flags/s1.png","c":1,"r":1},{"i":"es","t":"easy","n":"스페인","s":"마드리드 · 유럽","p":"이 국기는 어느 나라일까요?","f":"가운데 노란 줄이 빨간 줄보다 두 배 넓어요.","sp":"img/flags/s1.png","c":2,"r":1},{"i":"ca","t":"easy","n":"캐나다","s":"오타와 · 북아메리카","p":"이 국기는 어느 나라일까요?","f":"가운데 빨간 단풍잎이 캐나다를 대표해요.","sp":"img/flags/s1.png","c":3,"r":1},{"i":"au","t":"easy","n":"호주","s":"캔버라 · 오세아니아","p":"이 국기는 어느 나라일까요?","f":"왼쪽 위에 영국 국기, 오른쪽 별들은 남십자성을 나타내요.","sp":"img/flags/s1.png","c":4,"r":1},{"i":"cn","t":"easy","n":"중국","s":"베이징 · 아시아","p":"이 국기는 어느 나라일까요?","f":"빨간 바탕에 큰 별 하나와 작은 별 네 개가 있어요.","sp":"img/flags/s1.png","c":0,"r":2},{"i":"br","t":"easy","n":"브라질","s":"브라질리아 · 남아메리카","p":"이 국기는 어느 나라일까요?","f":"초록 바탕 위 노란 마름모, 가운데 파란 지구에는 별이 가득해요.","sp":"img/flags/s1.png","c":1,"r":2},{"i":"ch","t":"easy","n":"스위스","s":"베른 · 유럽","p":"이 국기는 어느 나라일까요?","f":"네모난 국기예요! 하얀 십자가는 '도와주는 마음'을 뜻해요.","sp":"img/flags/s1.png","c":2,"r":2},{"i":"se","t":"easy","n":"스웨덴","s":"스톡홀름 · 유럽","p":"이 국기는 어느 나라일까요?","f":"파란 바탕에 노란 십자가! 북유럽 나라들이 자주 쓰는 모양이에요.","sp":"img/flags/s1.png","c":3,"r":2},{"i":"vn","t":"easy","n":"베트남","s":"하노이 · 아시아","p":"이 국기는 어느 나라일까요?","f":"빨간 바탕 가운데 노란 별 다섯 개가 한 점에서 만나요.","sp":"img/flags/s1.png","c":4,"r":2},{"i":"th","t":"easy","n":"태국","s":"방콕 · 아시아","p":"이 국기는 어느 나라일까요?","f":"가운데 남색 줄이 가장 두꺼운 다섯 줄 국기예요.","sp":"img/flags/s1.png","c":0,"r":3},{"i":"in","t":"easy","n":"인도","s":"뉴델리 · 아시아","p":"이 국기는 어느 나라일까요?","f":"가운데 파란 바퀴는 24개의 살이 있는 '아쇼카 차크라'예요.","sp":"img/flags/s1.png","c":1,"r":3},{"i":"tr","t":"easy","n":"튀르키예","s":"앙카라 · 아시아·유럽","p":"이 국기는 어느 나라일까요?","f":"초승달과 별! '터키'라고도 불러요.","sp":"img/flags/s1.png","c":2,"r":3},{"i":"mx","t":"easy","n":"멕시코","s":"멕시코시티 · 북아메리카","p":"이 국기는 어느 나라일까요?","f":"가운데 독수리가 뱀을 물고 있는 그림이 있어요.","sp":"img/flags/s1.png","c":3,"r":3},{"i":"eg","t":"easy","n":"이집트","s":"카이로 · 아프리카","p":"이 국기는 어느 나라일까요?","f":"빨강·하양·검정 세 줄 가운데에 황금 독수리가 있어요.","sp":"img/flags/s1.png","c":4,"r":3},{"i":"gr","t":"med","n":"그리스","s":"아테네 · 유럽","p":"이 국기는 어느 나라일까요?","f":"하얀 줄 아홉 개와 파란 하늘색이 어우러진 국기예요.","sp":"img/flags/s2.png","c":0,"r":0},{"i":"nl","t":"med","n":"네덜란드","s":"암스테르담 · 유럽","p":"이 국기는 어느 나라일까요?","f":"빨강·하양·파랑 가로줄, 위에서 아래로!","sp":"img/flags/s2.png","c":1,"r":0},{"i":"no","t":"med","n":"노르웨이","s":"오슬로 · 유럽","p":"이 국기는 어느 나라일까요?","f":"빨간 바탕에 파란 십자가 하얀 테두리로 둘러져 있어요.","sp":"img/flags/s2.png","c":2,"r":0},{"i":"dk","t":"med","n":"덴마크","s":"코펜하겐 · 유럽","p":"이 국기는 어느 나라일까요?","f":"세계에서 가장 오래된 국기 중 하나래요.","sp":"img/flags/s2.png","c":3,"r":0},{"i":"fi","t":"med","n":"핀란드","s":"헬싱키 · 유럽","p":"이 국기는 어느 나라일까요?","f":"파란 십자가 하얀 눈밭 위에 놓인 모습이에요.","sp":"img/flags/s2.png","c":4,"r":0},{"i":"pl","t":"med","n":"폴란드","s":"바르샤바 · 유럽","p":"이 국기는 어느 나라일까요?","f":"하양과 빨강, 두 줄뿐인 아주 단순한 국기예요.","sp":"img/flags/s2.png","c":0,"r":1},{"i":"be","t":"med","n":"벨기에","s":"브뤼셀 · 유럽","p":"이 국기는 어느 나라일까요?","f":"검정·노랑·빨강 세로줄! 와플로 유명한 나라예요.","sp":"img/flags/s2.png","c":1,"r":1},{"i":"pt","t":"med","n":"포르투갈","s":"리스본 · 유럽","p":"이 국기는 어느 나라일까요?","f":"초록과 빨강, 가운데 노란 천체 모양 그림이 있어요.","sp":"img/flags/s2.png","c":2,"r":1},{"i":"ar","t":"med","n":"아르헨티나","s":"부에노스아이레스 · 남아메리카","p":"이 국기는 어느 나라일까요?","f":"가운데 얼굴이 그려진 노란 해 '5월의 태양'이 있어요.","sp":"img/flags/s2.png","c":3,"r":1},{"i":"ru","t":"med","n":"러시아","s":"모스크바 · 유럽·아시아","p":"이 국기는 어느 나라일까요?","f":"하양·파랑·빨강 가로줄, 세계에서 가장 넓은 나라예요.","sp":"img/flags/s2.png","c":4,"r":1},{"i":"id","t":"med","n":"인도네시아","s":"자카르타 · 아시아","p":"이 국기는 어느 나라일까요?","f":"빨강 위 하양, 폴란드 국기를 거꾸로 한 모양이에요.","sp":"img/flags/s2.png","c":0,"r":2},{"i":"my","t":"med","n":"말레이시아","s":"쿠알라룸푸르 · 아시아","p":"이 국기는 어느 나라일까요?","f":"줄무늬 14개와 초승달, 별이 있어요.","sp":"img/flags/s2.png","c":1,"r":2},{"i":"ph","t":"med","n":"필리핀","s":"마닐라 · 아시아","p":"이 국기는 어느 나라일까요?","f":"왼쪽 흰 삼각형 안에 해와 별 세 개가 있어요.","sp":"img/flags/s2.png","c":2,"r":2},{"i":"za","t":"med","n":"남아프리카공화국","s":"프리토리아 · 아프리카","p":"이 국기는 어느 나라일까요?","f":"Y자 초록색이 여러 색을 갈라놓는 특별한 국기예요.","sp":"img/flags/s2.png","c":3,"r":2},{"i":"ke","t":"med","n":"케냐","s":"나이로비 · 아프리카","p":"이 국기는 어느 나라일까요?","f":"가운데 방패와 창은 용감한 마사이족을 나타내요.","sp":"img/flags/s2.png","c":4,"r":2},{"i":"ae","t":"med","n":"아랍에미리트","s":"아부다비 · 아시아","p":"이 국기는 어느 나라일까요?","f":"초록·하양·검정에 왼쪽 빨간 세로줄! 두바이가 있는 나라예요.","sp":"img/flags/s2.png","c":0,"r":3},{"i":"il","t":"med","n":"이스라엘","s":"예루살렘 · 아시아","p":"이 국기는 어느 나라일까요?","f":"가운데 다윗의 별, 위아래에 파란 줄이 있어요.","sp":"img/flags/s2.png","c":1,"r":3},{"i":"sg","t":"med","n":"싱가포르","s":"싱가포르 · 아시아","p":"이 국기는 어느 나라일까요?","f":"위는 빨강 아래는 하양, 초승달과 별 다섯 개!","sp":"img/flags/s2.png","c":2,"r":3},{"i":"cu","t":"med","n":"쿠바","s":"아바나 · 북아메리카","p":"이 국기는 어느 나라일까요?","f":"파란 줄무늬와 빨간 삼각형 안의 흰 별!","sp":"img/flags/s2.png","c":3,"r":3},{"i":"cl","t":"med","n":"칠레","s":"산티아고 · 남아메리카","p":"이 국기는 어느 나라일까요?","f":"왼쪽 위 파란 네모 안에 하얀 별 하나가 있어요.","sp":"img/flags/s2.png","c":4,"r":3},{"i":"is","t":"hard","n":"아이슬란드","s":"레이캬비크 · 유럽","p":"이 국기는 어느 나라일까요?","f":"파란 바탕 십자가 안에 빨간 십자가 또 들어 있어요.","sp":"img/flags/s3.png","c":0,"r":0},{"i":"ie","t":"hard","n":"아일랜드","s":"더블린 · 유럽","p":"이 국기는 어느 나라일까요?","f":"초록·하양·주황 세로줄이에요.","sp":"img/flags/s3.png","c":1,"r":0},{"i":"cz","t":"hard","n":"체코","s":"프라하 · 유럽","p":"이 국기는 어느 나라일까요?","f":"왼쪽에서 파란 삼각형이 뾰족하게 들어와요.","sp":"img/flags/s3.png","c":2,"r":0},{"i":"hu","t":"hard","n":"헝가리","s":"부다페스트 · 유럽","p":"이 국기는 어느 나라일까요?","f":"빨강·하양·초록 가로줄!","sp":"img/flags/s3.png","c":3,"r":0},{"i":"at","t":"hard","n":"오스트리아","s":"빈 · 유럽","p":"이 국기는 어느 나라일까요?","f":"빨강·하양·빨강 세 줄, 모차르트의 나라예요.","sp":"img/flags/s3.png","c":4,"r":0},{"i":"hr","t":"hard","n":"크로아티아","s":"자그레브 · 유럽","p":"이 국기는 어느 나라일까요?","f":"가운데 빨강·하양 체크무늬 방패가 있어요.","sp":"img/flags/s3.png","c":0,"r":1},{"i":"rs","t":"hard","n":"세르비아","s":"베오그라드 · 유럽","p":"이 국기는 어느 나라일까요?","f":"빨강·파랑·하양에 작은 방패 문양이 있어요.","sp":"img/flags/s3.png","c":1,"r":1},{"i":"ua","t":"hard","n":"우크라이나","s":"키이우 · 유럽","p":"이 국기는 어느 나라일까요?","f":"파란 하늘과 노란 밀밭을 나타내요.","sp":"img/flags/s3.png","c":2,"r":1},{"i":"bg","t":"hard","n":"불가리아","s":"소피아 · 유럽","p":"이 국기는 어느 나라일까요?","f":"하양·초록·빨강 가로줄이에요.","sp":"img/flags/s3.png","c":3,"r":1},{"i":"ro","t":"hard","n":"루마니아","s":"부쿠레슈티 · 유럽","p":"이 국기는 어느 나라일까요?","f":"파랑·노랑·빨강 세로줄이에요.","sp":"img/flags/s3.png","c":4,"r":1},{"i":"ma","t":"hard","n":"모로코","s":"라바트 · 아프리카","p":"이 국기는 어느 나라일까요?","f":"빨간 바탕에 초록 별 다섯 개가 그려져 있어요.","sp":"img/flags/s3.png","c":0,"r":2},{"i":"et","t":"hard","n":"에티오피아","s":"아디스아바바 · 아프리카","p":"이 국기는 어느 나라일까요?","f":"초록·노랑·빨강에 파란 동그라미와 별!","sp":"img/flags/s3.png","c":1,"r":2},{"i":"gh","t":"hard","n":"가나","s":"아크라 · 아프리카","p":"이 국기는 어느 나라일까요?","f":"가운데 검은 별이 아주 커요.","sp":"img/flags/s3.png","c":2,"r":2},{"i":"ng","t":"hard","n":"나이지리아","s":"아부자 · 아프리카","p":"이 국기는 어느 나라일까요?","f":"초록·하양·초록 세로줄이에요.","sp":"img/flags/s3.png","c":3,"r":2},{"i":"co","t":"hard","n":"콜롬비아","s":"보고타 · 남아메리카","p":"이 국기는 어느 나라일까요?","f":"노란 줄이 국기의 절반을 차지해요.","sp":"img/flags/s3.png","c":4,"r":2},{"i":"pe","t":"hard","n":"페루","s":"리마 · 남아메리카","p":"이 국기는 어느 나라일까요?","f":"빨강·하양·빨강 세로줄이에요.","sp":"img/flags/s3.png","c":0,"r":3},{"i":"uy","t":"hard","n":"우루과이","s":"몬테비데오 · 남아메리카","p":"이 국기는 어느 나라일까요?","f":"왼쪽 위 태양 얼굴과 파란 줄무늬!","sp":"img/flags/s3.png","c":1,"r":3},{"i":"nz","t":"hard","n":"뉴질랜드","s":"웰링턴 · 오세아니아","p":"이 국기는 어느 나라일까요?","f":"영국 국기 옆에 빨간 별 네 개가 있어요.","sp":"img/flags/s3.png","c":2,"r":3},{"i":"kz","t":"hard","n":"카자흐스탄","s":"아스타나 · 아시아","p":"이 국기는 어느 나라일까요?","f":"하늘색 바탕에 태양과 독수리!","sp":"img/flags/s3.png","c":3,"r":3},{"i":"mn","t":"hard","n":"몽골","s":"울란바토르 · 아시아","p":"이 국기는 어느 나라일까요?","f":"가운데 노란 '소욤보' 문양이 있어요.","sp":"img/flags/s3.png","c":4,"r":3}],"pw":3,"ph":2,"sheets":0},{"id":"cars","emoji":"🚒","name":"자동차 종류","desc":"탈것 그림을 보고 이름 맞히기","ask":"이 탈것은 무엇일까요?","frame":"art","items":[{"i":"fire","t":"easy","n":"소방차","s":"긴급 출동 · 빨간 차","p":null,"f":"불이 났을 때 사이렌을 울리며 달려가요. 물을 뿜는 호스가 들어 있어요.","sp":"img/cars/s1.jpg","c":0,"r":0},{"i":"police","t":"easy","n":"경찰차","s":"우리 동네를 지켜요","p":null,"f":"도움이 필요할 때 112로 부르면 경찰차가 삐뽀삐뽀 달려와요.","sp":"img/cars/s1.jpg","c":1,"r":0},{"i":"ambulance","t":"easy","n":"구급차","s":"아픈 사람을 실어 나르는 차","p":null,"f":"아픈 사람을 병원까지 빨리 데려다줘요. 차 안에는 응급 치료 도구가 있어요.","sp":"img/cars/s1.jpg","c":2,"r":0},{"i":"taxi","t":"easy","n":"택시","s":"손 흔들면 서는 차","p":null,"f":"손을 들면 멈춰서 목적지까지 태워다 줘요. 요금을 내고 타요.","sp":"img/cars/s1.jpg","c":3,"r":0},{"i":"citybus","t":"easy","n":"시내버스","s":"여러 명이 함께 타는 큰 버스","p":null,"f":"정해진 길로 다니며 많은 사람을 태워요. 정류장에서 타고 내려요.","sp":"img/cars/s1.jpg","c":4,"r":0},{"i":"schoolbus","t":"easy","n":"스쿨버스","s":"학교 갈 때 타는 노란 버스","p":null,"f":"학교에 갈 때 친구들과 함께 타요. 노란색이라 멀리서도 잘 보여요.","sp":"img/cars/s1.jpg","c":0,"r":1},{"i":"sedan","t":"easy","n":"승용차","s":"사람을 태우는 보통 승용차","p":null,"f":"가족이 함께 타고 다니는 네 문짜리 차예요. 트렁크에 짐을 실어요.","sp":"img/cars/s1.jpg","c":1,"r":1},{"i":"suv","t":"easy","n":"SUV","s":"험한 길도 가는 큰 승용차","p":null,"f":"차체가 높고 힘이 좋아 비포장길이나 눈길도 잘 다녀요.","sp":"img/cars/s1.jpg","c":2,"r":1},{"i":"sportscar","t":"easy","n":"스포츠카","s":"빠르고 납작한 차","p":null,"f":"아주 빠르게 달릴 수 있게 납작하고 멋지게 만든 차예요.","sp":"img/cars/s1.jpg","c":3,"r":1},{"i":"convertible","t":"easy","n":"오픈카","s":"지붕이 열리는 차","p":null,"f":"버튼을 누르면 지붕이 열려서 하늘을 보며 달릴 수 있어요.","sp":"img/cars/s1.jpg","c":4,"r":1},{"i":"boxtruck","t":"easy","n":"화물트럭","s":"짐을 실어 나르는 트럭","p":null,"f":"택배 상자나 물건을 가득 싣고 도시와 도시 사이를 오가요.","sp":"img/cars/s1.jpg","c":0,"r":2},{"i":"dumptruck","t":"easy","n":"덤프트럭","s":"짐을 쏟아내는 트럭","p":null,"f":"흙이나 모래를 싣고 가다가 짐칸을 기울여 와르르 쏟아 내요.","sp":"img/cars/s1.jpg","c":1,"r":2},{"i":"excavator","t":"easy","n":"굴착기","s":"포크레인이라고도 불러요","p":null,"f":"땅을 파고 흙을 퍼 올려요. 끝에 달린 삽이 팔처럼 움직여요.","sp":"img/cars/s1.jpg","c":2,"r":2},{"i":"bulldozer","t":"easy","n":"불도저","s":"땅을 밀어 고르는 차","p":null,"f":"앞에 달린 커다란 날로 흙을 밀어 땅을 평평하게 만들어요.","sp":"img/cars/s1.jpg","c":3,"r":2},{"i":"mixer","t":"easy","n":"레미콘","s":"콘크리트를 섞어 나르는 차","p":null,"f":"가운데 드럼이 빙글빙글 돌아 콘크리트가 굳지 않게 섞어요.","sp":"img/cars/s1.jpg","c":4,"r":2},{"i":"towtruck","t":"easy","n":"견인차","s":"고장 난 차를 끌어가는 차","p":null,"f":"움직이지 못하는 차를 매달아 정비소까지 끌고 가요.","sp":"img/cars/s1.jpg","c":0,"r":3},{"i":"garbagetruck","t":"easy","n":"쓰레기차","s":"동네 쓰레기를 모으는 차","p":null,"f":"골목골목 돌며 쓰레기를 모아요. 뒤의 장치로 쓰레기를 눌러 담아요.","sp":"img/cars/s1.jpg","c":1,"r":3},{"i":"forklift","t":"easy","n":"지게차","s":"짐을 들어 올리는 차","p":null,"f":"앞에 달린 두 갈래 쇠로 무거운 상자를 높이 들어 올려요.","sp":"img/cars/s1.jpg","c":2,"r":3},{"i":"campervan","t":"easy","n":"캠핑카","s":"그 안에서 자고 먹는 차","p":null,"f":"침대와 부엌이 들어 있어서 차만 있으면 어디서든 잘 수 있어요.","sp":"img/cars/s1.jpg","c":3,"r":3},{"i":"limousine","t":"easy","n":"리무진","s":"아주 길고 편안한 차","p":null,"f":"뒷자리가 넓고 길어서 결혼식이나 큰 행사에 많이 타요.","sp":"img/cars/s1.jpg","c":4,"r":3},{"i":"laddertruck","t":"med","n":"사다리차","s":"하늘까지 닿는 사다리","p":null,"f":"긴 사다리를 하늘로 쭉 뻗어 높은 건물까지 닿을 수 있어요.","sp":"img/cars/s2.jpg","c":0,"r":0},{"i":"cranetruck","t":"med","n":"크레인차","s":"무거운 것을 들어 올려요","p":null,"f":"차에 달린 긴 팔 끝에 줄을 내려 아주 무거운 물건을 들어 올려요.","sp":"img/cars/s2.jpg","c":1,"r":0},{"i":"deliverytruck","t":"med","n":"택배트럭","s":"집집마다 물건을 배달해요","p":null,"f":"온라인으로 산 물건을 집 앞까지 가져다주는 차예요.","sp":"img/cars/s2.jpg","c":2,"r":0},{"i":"foodtruck","t":"med","n":"푸드트럭","s":"길에서 음식을 파는 차","p":null,"f":"차 안에 부엌이 있어서 길에서 바로 맛있는 음식을 만들어 팔아요.","sp":"img/cars/s2.jpg","c":3,"r":0},{"i":"expressbus","t":"med","n":"고속버스","s":"도시와 도시를 잇는 버스","p":null,"f":"고속도로를 달려 먼 도시까지 한 번에 데려다줘요.","sp":"img/cars/s2.jpg","c":4,"r":0},{"i":"doublebus","t":"med","n":"2층버스","s":"2층으로 된 버스","p":null,"f":"계단으로 올라가면 위층에도 자리가 있어서 두 배로 많은 사람이 타요.","sp":"img/cars/s2.jpg","c":0,"r":1},{"i":"minivan","t":"med","n":"미니밴","s":"가족이 넉넉히 타는 차","p":null,"f":"좌석이 많고 문이 옆으로 미끄러지듯 열려 가족 여행에 좋아요.","sp":"img/cars/s2.jpg","c":1,"r":1},{"i":"pickuptruck","t":"med","n":"픽업트럭","s":"뒤가 뚫린 짐칸 트럭","p":null,"f":"뒤에 열린 짐칸이 있어서 자전거나 상자를 실을 수 있어요.","sp":"img/cars/s2.jpg","c":2,"r":1},{"i":"keicar","t":"med","n":"경차","s":"아주 작고 귀여운 차","p":null,"f":"몸집이 작아 좁은 골목도 쏙 들어가고 주차하기 쉬워요.","sp":"img/cars/s2.jpg","c":3,"r":1},{"i":"evcar","t":"med","n":"전기차","s":"전기로 달리는 차","p":null,"f":"휘발유 대신 전기를 충전해서 달려요. 매연이 거의 없어요.","sp":"img/cars/s2.jpg","c":4,"r":1},{"i":"motorcycle","t":"med","n":"오토바이","s":"두 바퀴로 달려요","p":null,"f":"자전거보다 훨씬 빠르고 두 바퀴로 달려요. 탈 때는 헬멧을 꼭 써요.","sp":"img/cars/s2.jpg","c":0,"r":2},{"i":"scooter","t":"med","n":"스쿠터","s":"발판에 발을 올려놓고 타요","p":null,"f":"발을 올려놓는 판이 있는 작은 오토바이예요. 도시에서 심부름할 때 많이 타요.","sp":"img/cars/s2.jpg","c":1,"r":2},{"i":"snowplow","t":"med","n":"제설차","s":"눈을 밀어내는 차","p":null,"f":"앞에 큰 삽을 달고 다니며 길에 쌓인 눈을 밀어내요.","sp":"img/cars/s2.jpg","c":2,"r":2},{"i":"watersprayer","t":"med","n":"살수차","s":"길에 물을 뿌리는 차","p":null,"f":"여름에 길바닥이 뜨겁지 않게 물을 뿌려요. 먼지도 잡아 줘요.","sp":"img/cars/s2.jpg","c":3,"r":2},{"i":"roadsweeper","t":"med","n":"노면청소차","s":"길바닥을 쓸어요","p":null,"f":"빙글빙글 도는 솔과 물로 길바닥의 먼지를 씻어 내요.","sp":"img/cars/s2.jpg","c":4,"r":2},{"i":"tanktruck","t":"med","n":"탱크로리","s":"큰 통을 실은 트럭","p":null,"f":"뒤에 원통형 큰 탱크를 달고 기름이나 물 같은 액체를 실어 날라요.","sp":"img/cars/s2.jpg","c":0,"r":3},{"i":"carcarrier","t":"med","n":"카캐리어","s":"자동차를 실어 나르는 트럭","p":null,"f":"여러 대의 새 차를 두 층으로 쌓아 공장에서 판매점까지 옮겨요.","sp":"img/cars/s2.jpg","c":1,"r":3},{"i":"pumptruck","t":"med","n":"콘크리트 펌프카","s":"콘크리트를 높이 보내요","p":null,"f":"긴 팔을 뻗어 콘크리트를 높은 건물 위까지 쏘아 올려요.","sp":"img/cars/s2.jpg","c":2,"r":3},{"i":"rallycar","t":"med","n":"랠리카","s":"험한 길을 달리는 경주차","p":null,"f":"포장도로가 아닌 산길과 흙길을 빠르게 달리는 경주차예요.","sp":"img/cars/s2.jpg","c":3,"r":3},{"i":"tractor","t":"med","n":"트랙터","s":"밭을 가는 농기계","p":null,"f":"뒤에 쟁기를 달아 밭을 갈고, 무거운 짐도 끌어요.","sp":"img/cars/s2.jpg","c":4,"r":3},{"i":"f1car","t":"hard","n":"F1 경주차","s":"세상에서 가장 빠른 경주차","p":null,"f":"서킷을 시속 300km 넘게 달려요. 운전석이 바닥에 아주 낮게 있어요.","sp":"img/cars/s3.jpg","c":0,"r":0},{"i":"monstertruck","t":"hard","n":"몬스터트럭","s":"바퀴가 사람만 한 트럭","p":null,"f":"아주 큰 바퀴로 자동차 위를 뛰어넘는 묘기를 해요.","sp":"img/cars/s3.jpg","c":1,"r":0},{"i":"articulatedbus","t":"hard","n":"굴절버스","s":"가운데가 접히는 긴 버스","p":null,"f":"중간이 고무로 이어져 있어 좁고 굽은 길도 잘 지나가요.","sp":"img/cars/s3.jpg","c":2,"r":0},{"i":"roadroller","t":"hard","n":"로드롤러","s":"길을 평평하게 다지는 차","p":null,"f":"무거운 쇠 바퀴로 아스팔트를 납작하게 눌러 다져요.","sp":"img/cars/s3.jpg","c":3,"r":0},{"i":"aerialplatform","t":"hard","n":"고소작업차","s":"하늘 높이 사람을 올려요","p":null,"f":"바구니에 사람이 타면 팔을 뻗어 높은 곳까지 올려 줘요.","sp":"img/cars/s3.jpg","c":4,"r":0},{"i":"postalvan","t":"hard","n":"우편차","s":"편지를 배달하는 차","p":null,"f":"편지와 소포를 모아 집집마다 우편함에 넣어 줘요.","sp":"img/cars/s3.jpg","c":0,"r":1},{"i":"armoredcar","t":"hard","n":"장갑차","s":"쇠로 두껍게 싼 군용차","p":null,"f":"총알을 막을 수 있게 두꺼운 쇠로 감싼 군대의 차예요.","sp":"img/cars/s3.jpg","c":1,"r":1},{"i":"combine","t":"hard","n":"콤바인","s":"곡식을 한 번에 베고 털어요","p":null,"f":"앞의 날로 벼를 베면서 동시에 알곡만 골라내요.","sp":"img/cars/s3.jpg","c":2,"r":1},{"i":"atv","t":"hard","n":"ATV","s":"사륜오토바이","p":null,"f":"바퀴가 네 개라 흙길이나 산길에서도 잘 넘어지지 않아요.","sp":"img/cars/s3.jpg","c":3,"r":1},{"i":"classiccar","t":"hard","n":"클래식카","s":"옛날의 멋진 차","p":null,"f":"수십 년 전에 만든 차를 잘 닦아 소중히 타는 차예요.","sp":"img/cars/s3.jpg","c":4,"r":1},{"i":"amphibiousbus","t":"hard","n":"수륙양용버스","s":"물에서도 떠다니는 버스","p":null,"f":"바퀴로 달리다가 그대로 강에 들어가 배처럼 떠다녀요.","sp":"img/cars/s3.jpg","c":0,"r":2},{"i":"lowfloorbus","t":"hard","n":"저상버스","s":"바닥이 낮은 버스","p":null,"f":"계단이 낮아서 유모차나 휠체어도 쉽게 탈 수 있어요.","sp":"img/cars/s3.jpg","c":1,"r":2},{"i":"nascar","t":"hard","n":"나스카 경주차","s":"미국에서 인기 있는 경주차","p":null,"f":"큰 경기장 트랙을 빙글빙글 돌며 아주 가까이 붙어 달려요.","sp":"img/cars/s3.jpg","c":2,"r":2},{"i":"dragster","t":"hard","n":"드래그 레이서","s":"짧은 길을 폭발적으로","p":null,"f":"400m를 몇 초 만에 달리는 아주 납작하고 긴 경주차예요.","sp":"img/cars/s3.jpg","c":3,"r":2},{"i":"humvee","t":"hard","n":"험비","s":"군대에서 타는 튼튼한 차","p":null,"f":"군인이 타고 다니는 차로, 험한 땅에서도 잘 달려요.","sp":"img/cars/s3.jpg","c":4,"r":2},{"i":"snowmobile","t":"hard","n":"스노모빌","s":"눈 위를 달리는 차","p":null,"f":"바퀴 대신 긴 궤도를 달아 눈 위를 미끄러지듯 달려요.","sp":"img/cars/s3.jpg","c":0,"r":3},{"i":"golfcart","t":"hard","n":"골프카트","s":"골프장에서 타는 작은 차","p":null,"f":"골프장에서 가방을 싣고 천천히 다니는 작은 전기차예요.","sp":"img/cars/s3.jpg","c":1,"r":3},{"i":"skidsteer","t":"hard","n":"스키드로더","s":"작지만 힘센 삽차","p":null,"f":"작은 몸집으로 제자리에서 빙글 돌며 흙이나 짐을 퍼 날라요.","sp":"img/cars/s3.jpg","c":2,"r":3},{"i":"bookmobile","t":"hard","n":"이동도서관차","s":"책이 가득한 버스","p":null,"f":"도서관이 먼 마을까지 책을 싣고 찾아가는 버스예요.","sp":"img/cars/s3.jpg","c":3,"r":3},{"i":"broadcasttruck","t":"hard","n":"방송중계차","s":"현장을 생방송으로 보내요","p":null,"f":"운동장이나 축제 현장에서 카메라 영상을 TV로 보내요.","sp":"img/cars/s3.jpg","c":4,"r":3}],"pw":480,"ph":320,"sheets":3},{"id":"animals","emoji":"🦁","name":"동물","desc":"동물 그림을 보고 이름 맞히기","ask":"이 동물은 무엇일까요?","frame":"art","items":[{"i":"lion","t":"easy","n":"사자","s":"사바나 · 포유류","p":null,"f":"수사자의 갈기는 멀리서도 “내가 이 동네 왕!” 하고 자랑하는 표시예요.","sp":"img/animals/s1.jpg","c":0,"r":0},{"i":"elephant","t":"easy","n":"코끼리","s":"사바나 · 포유류","p":null,"f":"코끼리의 코는 4만 개가 넘는 근육 덩어리라 나무도 들어 올릴 수 있어요.","sp":"img/animals/s1.jpg","c":1,"r":0},{"i":"giraffe","t":"easy","n":"기린","s":"사바나 · 포유류","p":null,"f":"기린의 목뼈는 사람과 똑같이 7개인데, 하나하나가 아주 길어요.","sp":"img/animals/s1.jpg","c":2,"r":0},{"i":"zebra","t":"easy","n":"얼룩말","s":"사바나 · 포유류","p":null,"f":"얼룩말의 줄무늬는 사람 지문처럼 한 마리도 똑같지 않아요.","sp":"img/animals/s1.jpg","c":3,"r":0},{"i":"tiger","t":"easy","n":"호랑이","s":"숲 · 포유류","p":null,"f":"호랑이는 고양이과에서 가장 커요. 줄무늬는 피부에도 그대로 있어요.","sp":"img/animals/s1.jpg","c":4,"r":0},{"i":"panda","t":"easy","n":"판다","s":"대나무 숲 · 포유류","p":null,"f":"판다는 하루에 대나무를 12시간 넘게 먹어요. 그래서 “대나무 먹는 곰”이에요.","sp":"img/animals/s1.jpg","c":0,"r":1},{"i":"rabbit","t":"easy","n":"토끼","s":"들판 · 포유류","p":null,"f":"토끼의 긴 귀는 소리를 모으고 열을 내보내는 부채 역할도 해요.","sp":"img/animals/s1.jpg","c":1,"r":1},{"i":"monkey","t":"easy","n":"원숭이","s":"정글 · 포유류","p":null,"f":"원숭이는 꼬리를 “다섯 번째 손”처럼 써서 나뭇가지에 매달려요.","sp":"img/animals/s1.jpg","c":2,"r":1},{"i":"dog","t":"easy","n":"개","s":"우리 집 · 반려동물","p":null,"f":"개의 코에는 냄새를 맡는 세포가 사람보다 40배쯤 많아요.","sp":"img/animals/s1.jpg","c":3,"r":1},{"i":"cat","t":"easy","n":"고양이","s":"우리 집 · 반려동물","p":null,"f":"고양이는 기분이 좋을 때 목을 “가르랑가르랑” 울려요.","sp":"img/animals/s1.jpg","c":4,"r":1},{"i":"pig","t":"easy","n":"돼지","s":"농장 · 포유류","p":null,"f":"돼지는 땀샘이 거의 없어서 더울 때 진흙 목욕으로 몸을 식혀요.","sp":"img/animals/s1.jpg","c":0,"r":2},{"i":"cow","t":"easy","n":"소","s":"목장 · 포유류","p":null,"f":"소는 위가 네 개라서 풀을 되새김질하며 천천히 먹어요.","sp":"img/animals/s1.jpg","c":1,"r":2},{"i":"horse","t":"easy","n":"말","s":"목장 · 포유류","p":null,"f":"말은 서서 잠을 잘 수 있고, 달리면 시속 60km까지 나와요.","sp":"img/animals/s1.jpg","c":2,"r":2},{"i":"chicken","t":"easy","n":"닭","s":"농장 · 새","p":null,"f":"닭은 아침에 “꼬끼오!” 하고 울지만, 사실 하루 종일 여러 번 울어요.","sp":"img/animals/s1.jpg","c":3,"r":2},{"i":"duck","t":"easy","n":"오리","s":"연못 · 새","p":null,"f":"오리의 발가락 사이에는 물갈퀴가 있어서 물을 젓기 좋아요.","sp":"img/animals/s1.jpg","c":4,"r":2},{"i":"bear","t":"easy","n":"곰","s":"숲 · 포유류","p":null,"f":"곰은 겨울잠을 자는 동안 아무것도 먹지 않고 살아가요.","sp":"img/animals/s1.jpg","c":0,"r":3},{"i":"fox","t":"easy","n":"여우","s":"숲 · 포유류","p":null,"f":"여우는 냄새와 소리로 사냥하고, 꼬리로 몸을 감싸 따뜻하게 해요.","sp":"img/animals/s1.jpg","c":1,"r":3},{"i":"squirrel","t":"easy","n":"다람쥐","s":"숲 · 포유류","p":null,"f":"다람쥐는 도토리를 땅에 묻어 두고, 잊어버린 씨앗이 나무로 자라요.","sp":"img/animals/s1.jpg","c":2,"r":3},{"i":"mouse","t":"easy","n":"쥐","s":"들판 · 포유류","p":null,"f":"쥐의 앞니는 평생 자라서 계속 갉아 줄여야 해요.","sp":"img/animals/s1.jpg","c":3,"r":3},{"i":"frog","t":"easy","n":"개구리","s":"연못 · 양서류","p":null,"f":"개구리는 올챙이일 때 물속에서 숨 쉬고, 자라면 폐로 숨을 쉬어요.","sp":"img/animals/s1.jpg","c":4,"r":3},{"i":"wolf","t":"med","n":"늑대","s":"숲 · 포유류","p":null,"f":"늑대는 가족끼리 무리 지어 살고, 멀리 있는 동료에게 울음으로 소식을 전해요.","sp":"img/animals/s2.jpg","c":0,"r":0},{"i":"deer","t":"med","n":"사슴","s":"숲 · 포유류","p":null,"f":"사슴의 뿔은 해마다 떨어지고 새로 자라요. 나이 들수록 가지가 많아져요.","sp":"img/animals/s2.jpg","c":1,"r":0},{"i":"kangaroo","t":"med","n":"캥거루","s":"호주 · 포유류","p":null,"f":"캥거루는 배 주머니 속에서 아기를 키워요. 새끼는 손가락만 해요.","sp":"img/animals/s2.jpg","c":2,"r":0},{"i":"koala","t":"med","n":"코알라","s":"호주 · 포유류","p":null,"f":"코알라는 유칼립투스 잎만 먹어서 하루 20시간 가까이 잠을 자요.","sp":"img/animals/s2.jpg","c":3,"r":0},{"i":"camel","t":"med","n":"낙타","s":"사막 · 포유류","p":null,"f":"낙타의 혹에는 물이 아니라 지방이 들어 있어서 먹이 없이 오래 견뎌요.","sp":"img/animals/s2.jpg","c":4,"r":0},{"i":"hippo","t":"med","n":"하마","s":"아프리카 강 · 포유류","p":null,"f":"하마는 물속에 살지만 헤엄을 못 쳐서 바닥을 걸어 다녀요.","sp":"img/animals/s2.jpg","c":0,"r":1},{"i":"rhino","t":"med","n":"코뿔소","s":"사바나 · 포유류","p":null,"f":"코뿔소의 뿔은 뼈가 아니라 케라틴이라는 단단한 털이 뭉친 거예요.","sp":"img/animals/s2.jpg","c":1,"r":1},{"i":"crocodile","t":"med","n":"악어","s":"강 · 파충류","p":null,"f":"악어는 입을 벌리고 있어도 새가 들어가 이빨을 청소해도 괜찮아요.","sp":"img/animals/s2.jpg","c":2,"r":1},{"i":"snake","t":"med","n":"뱀","s":"들판 · 파충류","p":null,"f":"뱀은 다리가 없지만 비늘을 이용해 땅을 미끄러지듯 움직여요.","sp":"img/animals/s2.jpg","c":3,"r":1},{"i":"tortoise","t":"med","n":"거북","s":"들판 · 파충류","p":null,"f":"거북은 등딱지 속에 목과 다리를 쏙 넣어 몸을 지켜요.","sp":"img/animals/s2.jpg","c":4,"r":1},{"i":"owl","t":"med","n":"부엉이","s":"밤숲 · 새","p":null,"f":"부엉이는 목을 270도까지 돌릴 수 있어 뒤도 쉽게 봐요.","sp":"img/animals/s2.jpg","c":0,"r":2},{"i":"eagle","t":"med","n":"독수리","s":"하늘 · 새","p":null,"f":"독수리는 수 킬로미터 높이에서도 들쥐를 찾아낼 만큼 눈이 좋아요.","sp":"img/animals/s2.jpg","c":1,"r":2},{"i":"ostrich","t":"med","n":"타조","s":"사바나 · 새","p":null,"f":"타조는 새 중 가장 커요. 날지는 못하지만 시속 70km로 달려요.","sp":"img/animals/s2.jpg","c":2,"r":2},{"i":"peacock","t":"med","n":"공작","s":"정원 · 새","p":null,"f":"공작의 화려한 꼬리깃은 짝을 부르는 깃털 부채예요.","sp":"img/animals/s2.jpg","c":3,"r":2},{"i":"flamingo","t":"med","n":"플라밍고","s":"호수 · 새","p":null,"f":"플라밍고는 새우 같은 먹이의 색소 때문에 몸이 분홍색이 돼요.","sp":"img/animals/s2.jpg","c":4,"r":2},{"i":"chimp","t":"med","n":"침팬지","s":"정글 · 포유류","p":null,"f":"침팬지는 풀잎으로 막대를 만들어 개미를 낚아 먹을 만큼 똑똑해요.","sp":"img/animals/s2.jpg","c":0,"r":3},{"i":"gorilla","t":"med","n":"고릴라","s":"정글 · 포유류","p":null,"f":"고릴라는 힘이 세지만 가족끼리 다정하게 지내는 온순한 동물이에요.","sp":"img/animals/s2.jpg","c":1,"r":3},{"i":"leopard","t":"med","n":"표범","s":"사바나 · 포유류","p":null,"f":"표범의 동그란 무늬를 로제트라고 해요. 나무에도 잘 올라가요.","sp":"img/animals/s2.jpg","c":2,"r":3},{"i":"cheetah","t":"med","n":"치타","s":"사바나 · 포유류","p":null,"f":"치타는 땅에서 가장 빨라요. 3초 만에 시속 100km까지 나가요.","sp":"img/animals/s2.jpg","c":3,"r":3},{"i":"raccoon","t":"med","n":"너구리","s":"숲 · 포유류","p":null,"f":"너구리는 앞발로 먹이를 만져 보고 확인하는 습성이 있어요.","sp":"img/animals/s2.jpg","c":4,"r":3},{"i":"okapi","t":"hard","n":"오카피","s":"콩고 정글 · 포유류","p":null,"f":"오카피는 기린의 사촌이에요. 긴 혀는 30cm가 넘어 자기 귀를 핥을 수 있어요.","sp":"img/animals/s3.jpg","c":0,"r":0},{"i":"armadillo","t":"hard","n":"아르마딜로","s":"사막 · 포유류","p":null,"f":"아르마딜로는 갑옷 같은 등딱지로 몸을 공처럼 말아 지켜요.","sp":"img/animals/s3.jpg","c":1,"r":0},{"i":"sloth","t":"hard","n":"나무늘보","s":"정글 · 포유류","p":null,"f":"나무늘보는 거꾸로 매달린 채로 먹고 자고, 심지어 출산까지 해요.","sp":"img/animals/s3.jpg","c":2,"r":0},{"i":"chameleon","t":"hard","n":"카멜레온","s":"정글 · 파충류","p":null,"f":"카멜레온은 눈을 따로따로 움직여 동시에 두 방향을 볼 수 있어요.","sp":"img/animals/s3.jpg","c":3,"r":0},{"i":"fennec","t":"hard","n":"펜넥","s":"사막 · 포유류","p":null,"f":"펜넥은 몸이 작아서 사막의 뜨거운 모래에서도 열을 잘 식혀요.","sp":"img/animals/s3.jpg","c":4,"r":0},{"i":"arctic_fox","t":"hard","n":"북극여우","s":"북극 · 포유류","p":null,"f":"북극여우는 겨울에 하얗고 여름엔 갈색으로 털빛이 바뀌어요.","sp":"img/animals/s3.jpg","c":0,"r":1},{"i":"snow_leopard","t":"hard","n":"눈표범","s":"히말라야 · 포유류","p":null,"f":"눈표범의 긴 꼬리는 균형을 잡고 이불처럼 몸을 감싸요.","sp":"img/animals/s3.jpg","c":1,"r":1},{"i":"prairie_dog","t":"hard","n":"프레리도그","s":"북미 초원 · 포유류","p":null,"f":"프레리도그는 땅속에 긴 굴을 파고 가족끼리 함께 살아요.","sp":"img/animals/s3.jpg","c":2,"r":1},{"i":"capybara","t":"hard","n":"카피바라","s":"남미 강 · 포유류","p":null,"f":"카피바라는 세상에서 가장 큰 설치류로, 물을 아주 좋아해요.","sp":"img/animals/s3.jpg","c":3,"r":1},{"i":"platypus","t":"hard","n":"오리너구리","s":"호주 강 · 포유류","p":null,"f":"오리너구리는 알을 낳는 포유류로, 부리로 전기를 느껴 먹이를 찾아요.","sp":"img/animals/s3.jpg","c":4,"r":1},{"i":"tarantula","t":"hard","n":"타란툴라","s":"사막 · 거미","p":null,"f":"타란툴라는 다리 끝의 털로 냄새와 진동을 느껴 먹잇감을 찾아요.","sp":"img/animals/s3.jpg","c":0,"r":2},{"i":"scorpion","t":"hard","n":"전갈","s":"사막 · 절지동물","p":null,"f":"전갈은 달빛을 받으면 몸이 빛나서 밤에도 잘 보여요.","sp":"img/animals/s3.jpg","c":1,"r":2},{"i":"mantis","t":"hard","n":"사마귀","s":"풀숲 · 곤충","p":null,"f":"사마귀는 앞다리를 접고 기다렸다가 0.1초 만에 먹이를 낚아채요.","sp":"img/animals/s3.jpg","c":2,"r":2},{"i":"beetle","t":"hard","n":"장수풍뎅이","s":"숲 · 곤충","p":null,"f":"장수풍뎅이 수컷의 뿔은 힘을 겨루는 데 쓰이고, 암컷에는 뿔이 없어요.","sp":"img/animals/s3.jpg","c":3,"r":2},{"i":"firefly","t":"hard","n":"반딧불이","s":"밤숲 · 곤충","p":null,"f":"반딧불이는 배 속에서 빛을 만들어 신호를 보내요. 열은 거의 안 나요.","sp":"img/animals/s3.jpg","c":4,"r":2},{"i":"pangolin","t":"hard","n":"천산갑","s":"열대 숲 · 포유류","p":null,"f":"천산갑은 비늘을 이용해 공처럼 말고, 긴 혀로 개미를 먹어요.","sp":"img/animals/s3.jpg","c":0,"r":3},{"i":"meerkat","t":"hard","n":"미어캣","s":"사막 · 포유류","p":null,"f":"미어캣은 한 마리가 망을 보고 다른 가족은 굴을 파요.","sp":"img/animals/s3.jpg","c":1,"r":3},{"i":"llama","t":"hard","n":"라마","s":"안데스산맥 · 포유류","p":null,"f":"라마는 짐을 나르고, 기분이 나쁘면 침을 뱉기도 해요.","sp":"img/animals/s3.jpg","c":2,"r":3},{"i":"beaver","t":"hard","n":"비버","s":"강 · 포유류","p":null,"f":"비버는 이빨로 나무를 갉아 댐을 만들어 집을 지어요.","sp":"img/animals/s3.jpg","c":3,"r":3},{"i":"hedgehog","t":"hard","n":"고슴도치","s":"숲 · 포유류","p":null,"f":"고슴도치는 무서우면 몸을 말아 가시로 온몸을 덮어요.","sp":"img/animals/s3.jpg","c":4,"r":3}],"pw":480,"ph":320,"sheets":3},{"id":"sea","emoji":"🐋","name":"바다 생물","desc":"바다 생물 그림 보고 맞히기","ask":"이 바다 생물은 무엇일까요?","frame":"art","items":[{"i":"shark","t":"easy","n":"상어","s":"바다 · 물고기","p":null,"f":"상어는 뼈가 아니라 연골로 되어 있어서 물속에서 가볍게 움직여요.","sp":"img/sea/s1.jpg","c":0,"r":0},{"i":"dolphin","t":"easy","n":"돌고래","s":"바다 · 포유류","p":null,"f":"돌고래는 초음파를 내보내 물건의 위치를 알아내요.","sp":"img/sea/s1.jpg","c":1,"r":0},{"i":"blue_whale","t":"easy","n":"대왕고래","s":"바다 · 포유류","p":null,"f":"대왕고래는 지구에서 가장 큰 동물이에요. 혀만 코끼리만 해요.","sp":"img/sea/s1.jpg","c":2,"r":0},{"i":"octopus","t":"easy","n":"문어","s":"바다 · 연체동물","p":null,"f":"문어는 팔 8개에 뇌가 나눠 있어서 팔로도 생각할 수 있어요.","sp":"img/sea/s1.jpg","c":3,"r":0},{"i":"squid","t":"easy","n":"오징어","s":"바다 · 연체동물","p":null,"f":"오징어는 위험하면 먹물을 뿜어 시야를 가리고 도망가요.","sp":"img/sea/s1.jpg","c":4,"r":0},{"i":"sea_turtle","t":"easy","n":"바다거북","s":"바다 · 파충류","p":null,"f":"바다거북은 알을 낳으려고 수천 킬로미터를 헤엄쳐 모래사장으로 돌아와요.","sp":"img/sea/s1.jpg","c":0,"r":1},{"i":"crab","t":"easy","n":"꽃게","s":"바다 · 갑각류","p":null,"f":"꽃게는 집게발을 휘두르며 싸우고, 걸을 때는 옆으로 걸어요.","sp":"img/sea/s1.jpg","c":1,"r":1},{"i":"starfish","t":"easy","n":"불가사리","s":"바다 · 극피동물","p":null,"f":"불가사리는 팔이 잘려도 다시 자라요. 팔 하나로 새 몸을 만들 수도 있어요.","sp":"img/sea/s1.jpg","c":2,"r":1},{"i":"jellyfish","t":"easy","n":"해파리","s":"바다 · 자포동물","p":null,"f":"해파리는 뼈도 뇌도 없지만, 촉수를 이용해 먹이를 잡아요.","sp":"img/sea/s1.jpg","c":3,"r":1},{"i":"seahorse","t":"easy","n":"해마","s":"바다 · 물고기","p":null,"f":"해마는 수컷 배 주머니에서 아기를 키워요.","sp":"img/sea/s1.jpg","c":4,"r":1},{"i":"pufferfish","t":"easy","n":"복어","s":"바다 · 물고기","p":null,"f":"복어는 무서우면 물을 마셔 몸을 공처럼 부풀려요.","sp":"img/sea/s1.jpg","c":0,"r":2},{"i":"ray","t":"easy","n":"가오리","s":"바다 · 물고기","p":null,"f":"가오리는 날개처럼 생긴 가슴지느러미로 물속을 미끄러져요.","sp":"img/sea/s1.jpg","c":1,"r":2},{"i":"shrimp","t":"easy","n":"새우","s":"바다 · 갑각류","p":null,"f":"새우는 껍질을 벗으며 자라고, 몸이 투명한 것도 있어요.","sp":"img/sea/s1.jpg","c":2,"r":2},{"i":"clam","t":"easy","n":"조개","s":"바다 · 조개류","p":null,"f":"조개는 진주를 만들 수 있어요. 모래알이 들어가면 진주로 감싸요.","sp":"img/sea/s1.jpg","c":3,"r":2},{"i":"coral","t":"easy","n":"산호","s":"바다 · 산호충","p":null,"f":"산호는 동물이에요. 작은 산호충이 모여 바다의 숲을 만들어요.","sp":"img/sea/s1.jpg","c":4,"r":2},{"i":"seal","t":"easy","n":"물개","s":"바다 · 포유류","p":null,"f":"물개는 물속에서 숨을 오래 참고 헤엄을 잘 쳐요.","sp":"img/sea/s1.jpg","c":0,"r":3},{"i":"penguin","t":"easy","n":"펭귄","s":"남극 · 새","p":null,"f":"펭귄은 날지 못하지만 물속에서는 시속 30km로 헤엄쳐요.","sp":"img/sea/s1.jpg","c":1,"r":3},{"i":"goldfish","t":"easy","n":"금붕어","s":"연못 · 물고기","p":null,"f":"금붕어는 기억력이 짧다는 말이 있지만, 사실 먹이 시간을 기억해요.","sp":"img/sea/s1.jpg","c":2,"r":3},{"i":"clownfish","t":"easy","n":"흰동가리","s":"산호초 · 물고기","p":null,"f":"흰동가리는 독이 있는 말미잘 속에 살아서 천적으로부터 안전해요.","sp":"img/sea/s1.jpg","c":3,"r":3},{"i":"tuna","t":"easy","n":"참치","s":"바다 · 물고기","p":null,"f":"참치는 지느러미를 접었다 펴서 물을 가르며 빠르게 헤엄쳐요.","sp":"img/sea/s1.jpg","c":4,"r":3},{"i":"hammerhead","t":"med","n":"귀상어","s":"바다 · 물고기","p":null,"f":"귀상어의 망치 모양 머리에는 냄새를 맡는 기관이 넓게 퍼져 있어요.","sp":"img/sea/s2.jpg","c":0,"r":0},{"i":"whale_shark","t":"med","n":"고래상어","s":"바다 · 물고기","p":null,"f":"고래상어는 가장 큰 물고기지만, 먹이는 아주 작은 플랑크톤이에요.","sp":"img/sea/s2.jpg","c":1,"r":0},{"i":"lobster","t":"med","n":"랍스터","s":"바다 · 갑각류","p":null,"f":"랍스터는 집게발을 세게 휘둘러 먹이를 잡고, 다리로 맛을 느껴요.","sp":"img/sea/s2.jpg","c":2,"r":0},{"i":"king_crab","t":"med","n":"킹크랩","s":"북태평양 · 갑각류","p":null,"f":"킹크랩의 다리는 양팔을 벌린 것만큼 길어요.","sp":"img/sea/s2.jpg","c":3,"r":0},{"i":"sea_otter","t":"med","n":"해달","s":"바다 · 포유류","p":null,"f":"해달은 물에 누워 배 위에 돌을 올리고 조개를 깨 먹어요.","sp":"img/sea/s2.jpg","c":4,"r":0},{"i":"sea_lion","t":"med","n":"바다사자","s":"바다 · 포유류","p":null,"f":"바다사자는 앞다리로 물을 저어 헤엄치고, 육지에서는 네 발로 걸어요.","sp":"img/sea/s2.jpg","c":0,"r":1},{"i":"anglerfish","t":"med","n":"아귀","s":"심해 · 물고기","p":null,"f":"아귀는 머리 위 불빛으로 깜깜한 심해에서 먹이를 불러 모아요.","sp":"img/sea/s2.jpg","c":1,"r":1},{"i":"manta_ray","t":"med","n":"만타가오리","s":"바다 · 물고기","p":null,"f":"만타가오리는 날개 폭이 7m가 넘고, 입을 크게 벌려 플랑크톤을 먹어요.","sp":"img/sea/s2.jpg","c":2,"r":1},{"i":"cuttlefish","t":"med","n":"갑오징어","s":"바다 · 연체동물","p":null,"f":"갑오징어는 피부색을 순식간에 바꿔 모래나 바위처럼 숨어요.","sp":"img/sea/s2.jpg","c":3,"r":1},{"i":"swordfish","t":"med","n":"청새치","s":"바다 · 물고기","p":null,"f":"청새치는 긴 주둥이로 먹이를 휘저어 잡고, 시속 90km까지 헤엄쳐요.","sp":"img/sea/s2.jpg","c":4,"r":1},{"i":"flying_fish","t":"med","n":"날치","s":"바다 · 물고기","p":null,"f":"날치는 가슴지느러미를 날개처럼 펴고 물 위를 40m까지 날아가요.","sp":"img/sea/s2.jpg","c":0,"r":2},{"i":"leafy_seadragon","t":"med","n":"풀잎해룡","s":"호주 바다 · 물고기","p":null,"f":"풀잎해룡은 몸에 붙은 잎 모양 돌기로 해초처럼 위장해요.","sp":"img/sea/s2.jpg","c":1,"r":2},{"i":"walrus","t":"med","n":"바다코끼리","s":"북극 · 포유류","p":null,"f":"바다코끼리의 긴 엄니는 얼음에 오르거나 적을 물리칠 때 써요.","sp":"img/sea/s2.jpg","c":2,"r":2},{"i":"orca","t":"med","n":"범고래","s":"바다 · 포유류","p":null,"f":"범고래는 가족 무리끼리 협동해서 사냥하고, 서로 다른 말투를 써요.","sp":"img/sea/s2.jpg","c":3,"r":2},{"i":"sperm_whale","t":"med","n":"향유고래","s":"바다 · 포유류","p":null,"f":"향유고래는 2,000m 넘는 깊은 바다까지 잠수해 오징어를 잡아요.","sp":"img/sea/s2.jpg","c":4,"r":2},{"i":"humpback_whale","t":"med","n":"혹등고래","s":"바다 · 포유류","p":null,"f":"혹등고래 수컷은 긴 노래를 불러 짝을 부르고, 노래가 매년 조금씩 바뀌어요.","sp":"img/sea/s2.jpg","c":0,"r":3},{"i":"sunfish","t":"med","n":"개복치","s":"바다 · 물고기","p":null,"f":"개복치는 몸이 둥글고 꼬리가 거의 없어서 헤엄이 느려요. 그래서 이름이 “둥근 물고기”예요.","sp":"img/sea/s2.jpg","c":1,"r":3},{"i":"sea_urchin","t":"med","n":"성게","s":"바다 · 극피동물","p":null,"f":"성게의 가시는 위험을 알리거나 바위에 붙는 데 쓰여요.","sp":"img/sea/s2.jpg","c":2,"r":3},{"i":"sea_cucumber","t":"med","n":"해삼","s":"바다 · 극피동물","p":null,"f":"해삼은 위험하면 창자 일부를 뱉어내고, 나중에 다시 자라요.","sp":"img/sea/s2.jpg","c":3,"r":3},{"i":"oyster","t":"med","n":"굴","s":"바다 · 조개류","p":null,"f":"굴은 바닷물을 걸러 먹으며 바다를 깨끗하게 만드는 일도 해요.","sp":"img/sea/s2.jpg","c":4,"r":3},{"i":"horseshoe_crab","t":"hard","n":"투구게","s":"바다 · 절지동물","p":null,"f":"투구게는 4억 년 넘게 모습이 거의 변하지 않은 “살아있는 화석”이에요.","sp":"img/sea/s3.jpg","c":0,"r":0},{"i":"nautilus","t":"hard","n":"앵무조개","s":"바다 · 연체동물","p":null,"f":"앵무조개는 껍질 안에 방을 하나씩 늘리며 몸집을 키워요.","sp":"img/sea/s3.jpg","c":1,"r":0},{"i":"coelacanth","t":"hard","n":"실러캔스","s":"심해 · 물고기","p":null,"f":"실러캔스는 4억 년 전에 살던 물고기로, 공룡보다 오래된 살아있는 화석이에요.","sp":"img/sea/s3.jpg","c":2,"r":0},{"i":"giant_squid","t":"hard","n":"대왕오징어","s":"심해 · 연체동물","p":null,"f":"대왕오징어의 눈은 지름 30cm로, 동물 중 가장 커요.","sp":"img/sea/s3.jpg","c":3,"r":0},{"i":"tube_worms","t":"hard","n":"심해관벌레","s":"심해 · 관벌레","p":null,"f":"관벌레는 햇빛 없는 심해에서 몸속 세균의 힘으로 살아가요.","sp":"img/sea/s3.jpg","c":4,"r":0},{"i":"ghost_jelly","t":"hard","n":"유령해파리","s":"심해 · 자포동물","p":null,"f":"유령해파리는 거의 투명해서 어둠 속에서는 몸이 잘 보이지 않아요.","sp":"img/sea/s3.jpg","c":0,"r":1},{"i":"dumbo_octopus","t":"hard","n":"덤보문어","s":"심해 · 연체동물","p":null,"f":"덤보문어는 머리 옆 큰 지느러미로 헤엄쳐서 “덤보”라는 이름이 붙었어요.","sp":"img/sea/s3.jpg","c":1,"r":1},{"i":"blobfish","t":"hard","n":"블롭피시","s":"심해 · 물고기","p":null,"f":"블롭피시는 물 밖으로 나오면 몸이 축 쳐져서 푹신한 모습이 돼요.","sp":"img/sea/s3.jpg","c":2,"r":1},{"i":"sea_angel","t":"hard","n":"바다천사","s":"바다 · 연체동물","p":null,"f":"바다천사는 날개처럼 생긴 발을 저어 물속을 둥둥 떠다녀요.","sp":"img/sea/s3.jpg","c":3,"r":1},{"i":"nudibranch","t":"hard","n":"갯민숭달팽이","s":"바다 · 연체동물","p":null,"f":"갯민숭달팽이는 바다의 보석이라 불릴 만큼 색이 화려해요.","sp":"img/sea/s3.jpg","c":4,"r":1},{"i":"fangtooth","t":"hard","n":"심해이빨고기","s":"심해 · 물고기","p":null,"f":"심해이빨고기는 몸집에 비해 이빨이 아주 커서 입을 다물어도 밖으로 튀어나와요.","sp":"img/sea/s3.jpg","c":0,"r":2},{"i":"vampire_squid","t":"hard","n":"뱀파이어오징어","s":"심해 · 연체동물","p":null,"f":"뱀파이어오징어는 이름과 달리 피를 먹지 않고 “바다의 눈”처럼 작은 조각을 먹어요.","sp":"img/sea/s3.jpg","c":1,"r":2},{"i":"chimera","t":"hard","n":"은상어","s":"심해 · 물고기","p":null,"f":"은상어는 상어와 가오리의 중간처럼 생겼고, 수컷 이마에 작은 돌기가 있어요.","sp":"img/sea/s3.jpg","c":2,"r":2},{"i":"lamprey","t":"hard","n":"칠성장어","s":"강 · 턱 없는 물고기","p":null,"f":"칠성장어는 턱이 없고, 둥근 입으로 다른 물고기에 붙어 살아요.","sp":"img/sea/s3.jpg","c":3,"r":2},{"i":"mantis_shrimp","t":"hard","n":"갯가재","s":"바다 · 갑각류","p":null,"f":"갯가재의 앞발은 총알처럼 빠르게 튕겨져 나가 조개 껍질도 깨요.","sp":"img/sea/s3.jpg","c":4,"r":2},{"i":"oarfish","t":"hard","n":"산갈치","s":"심해 · 물고기","p":null,"f":"산갈치의 몸은 10m까지 길어져서 “바다의 왕”이라는 별명이 있어요.","sp":"img/sea/s3.jpg","c":0,"r":3},{"i":"lionfish","t":"hard","n":"쏠배감펭","s":"산호초 · 물고기","p":null,"f":"쏠배감펭의 예쁜 지느러미 가시에는 독이 있어서 함부로 만지면 안 돼요.","sp":"img/sea/s3.jpg","c":1,"r":3},{"i":"giant_isopod","t":"hard","n":"심해등각류","s":"심해 · 갑각류","p":null,"f":"심해등각류는 바다의 “청소부”로, 가라앉은 먹이를 먹고 살아요.","sp":"img/sea/s3.jpg","c":2,"r":3},{"i":"sea_spider","t":"hard","n":"바다거미","s":"남극 바다 · 절지동물","p":null,"f":"바다거미는 다리로 숨을 쉬고, 다리 길이가 몸보다 훨씬 길어요.","sp":"img/sea/s3.jpg","c":3,"r":3},{"i":"sponge","t":"hard","n":"해면","s":"바다 · 해면동물","p":null,"f":"해면은 움직이지 않고 구멍으로 물을 빨아들여 먹이를 걸러 먹어요.","sp":"img/sea/s3.jpg","c":4,"r":3}],"pw":480,"ph":320,"sheets":3},{"id":"plants","emoji":"🌻","name":"식물","desc":"식물 그림을 보고 이름 맞히기","ask":"이 식물은 무엇일까요?","frame":"art","items":[{"i":"sunflower","t":"easy","n":"해바라기","s":"들판 · 꽃","p":null,"f":"해바라기는 해를 따라 고개를 돌린다고 해서 “해를 닮은 꽃”이에요.","sp":"img/plants/s1.jpg","c":0,"r":0},{"i":"rose","t":"easy","n":"장미","s":"정원 · 꽃","p":null,"f":"장미의 가시는 줄기를 지키는 작은 방패예요.","sp":"img/plants/s1.jpg","c":1,"r":0},{"i":"tulip","t":"easy","n":"튤립","s":"봄 · 꽃","p":null,"f":"튤립은 봄에 피고, 꽃잎이 오므라들었다가 햇빛을 받으면 활짝 펴져요.","sp":"img/plants/s1.jpg","c":2,"r":0},{"i":"cherry_tree","t":"easy","n":"벚꽃나무","s":"봄 · 나무","p":null,"f":"벚꽃은 아주 짧게, 보통 일주일 정도만 피어 있어요.","sp":"img/plants/s1.jpg","c":3,"r":0},{"i":"pine_tree","t":"easy","n":"소나무","s":"산 · 나무","p":null,"f":"소나무는 겨울에도 잎이 초록색이라 “늘 푸른 나무”라고 불려요.","sp":"img/plants/s1.jpg","c":4,"r":0},{"i":"ginkgo","t":"easy","n":"은행나무","s":"가로수 · 나무","p":null,"f":"은행나무 잎은 부채 모양이고, 가을에 노랗게 물들어요.","sp":"img/plants/s1.jpg","c":0,"r":1},{"i":"maple_tree","t":"easy","n":"단풍나무","s":"가을 · 나무","p":null,"f":"단풍잎이 빨개지는 건 찬 바람에 잎 속 초록색이 사라지기 때문이에요.","sp":"img/plants/s1.jpg","c":1,"r":1},{"i":"cactus","t":"easy","n":"선인장","s":"사막 · 다육식물","p":null,"f":"선인장은 잎 대신 가시가 있어서 물을 적게 쓰고 오래 살아요.","sp":"img/plants/s1.jpg","c":2,"r":1},{"i":"dandelion","t":"easy","n":"민들레","s":"들판 · 꽃","p":null,"f":"민들레 씨앗은 작은 낙하산을 타고 바람을 타고 날아가요.","sp":"img/plants/s1.jpg","c":3,"r":1},{"i":"cosmos","t":"easy","n":"코스모스","s":"가을 · 꽃","p":null,"f":"코스모스는 가을 바람에 흔들리는 모습이 예뻐서 “가을의 꽃”이에요.","sp":"img/plants/s1.jpg","c":4,"r":1},{"i":"carnation","t":"easy","n":"카네이션","s":"정원 · 꽃","p":null,"f":"카네이션은 어버이날 부모님께 감사를 전하는 꽃으로 유명해요.","sp":"img/plants/s1.jpg","c":0,"r":2},{"i":"lily","t":"easy","n":"백합","s":"정원 · 꽃","p":null,"f":"백합은 꽃잎이 여섯 장이고, 아주 달콤한 향기가 나요.","sp":"img/plants/s1.jpg","c":1,"r":2},{"i":"daffodil","t":"easy","n":"수선화","s":"봄 · 꽃","p":null,"f":"수선화는 이른 봄에 피어서 봄이 왔다는 것을 알려 줘요.","sp":"img/plants/s1.jpg","c":2,"r":2},{"i":"bamboo","t":"easy","n":"대나무","s":"숲 · 나무","p":null,"f":"대나무는 하루에 1m까지 자랄 만큼 빠르게 자라요.","sp":"img/plants/s1.jpg","c":3,"r":2},{"i":"corn","t":"easy","n":"옥수수","s":"밭 · 곡식","p":null,"f":"옥수수의 수염은 알맹이 하나하나에 붙은 긴 암술이에요.","sp":"img/plants/s1.jpg","c":4,"r":2},{"i":"apple_tree","t":"easy","n":"사과나무","s":"과수원 · 나무","p":null,"f":"사과나무는 꽃이 핀 뒤에 열매가 자라서 가을에 익어요.","sp":"img/plants/s1.jpg","c":0,"r":3},{"i":"persimmon_tree","t":"easy","n":"감나무","s":"마을 · 나무","p":null,"f":"감은 나무에 달린 채로 익어서 겨울에도 주렁주렁 달려 있어요.","sp":"img/plants/s1.jpg","c":1,"r":3},{"i":"clover","t":"easy","n":"토끼풀","s":"풀밭 · 풀","p":null,"f":"네 잎 토끼풀을 찾으면 행운이 온다는 이야기가 있어요.","sp":"img/plants/s1.jpg","c":2,"r":3},{"i":"forsythia","t":"easy","n":"개나리","s":"봄 · 꽃","p":null,"f":"개나리는 잎이 나기 전에 노란 꽃부터 피어요.","sp":"img/plants/s1.jpg","c":3,"r":3},{"i":"azalea","t":"easy","n":"진달래","s":"산 · 꽃","p":null,"f":"진달래 꽃잎은 먹을 수 있어서 예전에는 화전을 부쳐 먹었어요.","sp":"img/plants/s1.jpg","c":4,"r":3},{"i":"venus_flytrap","t":"med","n":"파리지옥","s":"습지 · 식충식물","p":null,"f":"파리지옥은 잎 안쪽 털을 두 번 건드리면 잎을 닫아 벌레를 잡아요.","sp":"img/plants/s2.jpg","c":0,"r":0},{"i":"sundew","t":"med","n":"끈끈이주걱","s":"습지 · 식충식물","p":null,"f":"끈끈이주걱의 잎에는 끈적한 이슬이 맺혀 벌레를 붙잡아요.","sp":"img/plants/s2.jpg","c":1,"r":0},{"i":"pitcher_plant","t":"med","n":"네펜데스","s":"열대 · 식충식물","p":null,"f":"네펜데스의 주머니에는 미끄러운 액체가 있어 벌레가 미끄러져 들어가요.","sp":"img/plants/s2.jpg","c":2,"r":0},{"i":"baobab","t":"med","n":"바오밥나무","s":"사바나 · 나무","p":null,"f":"바오밥나무의 뚱뚱한 줄기에는 물이 가득 저장돼 있어요.","sp":"img/plants/s2.jpg","c":3,"r":0},{"i":"saguaro","t":"med","n":"사구아로선인장","s":"사막 · 선인장","p":null,"f":"사구아로선인장은 100년 넘게 살며 10m까지 자라요.","sp":"img/plants/s2.jpg","c":4,"r":0},{"i":"lotus","t":"med","n":"연꽃","s":"연못 · 꽃","p":null,"f":"연꽃은 진흙에서 피어나도 꽃잎에 흙이 묻지 않아요.","sp":"img/plants/s2.jpg","c":0,"r":1},{"i":"water_lily","t":"med","n":"수련","s":"연못 · 꽃","p":null,"f":"수련은 잎이 물 위에 둥둥 떠 있고, 밤에는 꽃을 오므려요.","sp":"img/plants/s2.jpg","c":1,"r":1},{"i":"lavender","t":"med","n":"라벤더","s":"지중해 · 허브","p":null,"f":"라벤더의 보랏빛 꽃에서는 달콤한 향기가 나요.","sp":"img/plants/s2.jpg","c":2,"r":1},{"i":"daisy","t":"med","n":"데이지","s":"들판 · 꽃","p":null,"f":"데이지는 꽃잎을 하나씩 떼며 “좋아해, 싫어해” 놀이를 해요.","sp":"img/plants/s2.jpg","c":3,"r":1},{"i":"pansy","t":"med","n":"팬지","s":"정원 · 꽃","p":null,"f":"팬지 꽃은 얼굴처럼 보이는 무늬가 있어서 “얼굴꽃”이라고도 해요.","sp":"img/plants/s2.jpg","c":4,"r":1},{"i":"mugunghwa","t":"med","n":"무궁화","s":"한국 · 꽃","p":null,"f":"무궁화는 아침에 피었다가 저녁에 지고, 다음 날 또 새 꽃이 피어요.","sp":"img/plants/s2.jpg","c":0,"r":2},{"i":"magnolia","t":"med","n":"목련","s":"봄 · 나무","p":null,"f":"목련은 잎이 나기 전에 커다란 꽃부터 피워요.","sp":"img/plants/s2.jpg","c":1,"r":2},{"i":"camellia","t":"med","n":"동백나무","s":"겨울 · 나무","p":null,"f":"동백꽃은 겨울에도 피어서 눈 속에서도 빨갛게 빛나요.","sp":"img/plants/s2.jpg","c":2,"r":2},{"i":"peony","t":"med","n":"모란","s":"정원 · 꽃","p":null,"f":"모란은 꽃이 아주 크고 풍성해서 “꽃 중의 왕”이라고 불려요.","sp":"img/plants/s2.jpg","c":3,"r":2},{"i":"violet","t":"med","n":"제비꽃","s":"봄 · 꽃","p":null,"f":"제비꽃은 작지만 달콤한 향기가 있어서 나비가 좋아해요.","sp":"img/plants/s2.jpg","c":4,"r":2},{"i":"hyacinth","t":"med","n":"히아신스","s":"봄 · 꽃","p":null,"f":"히아신스는 꽃 하나에서도 진한 향기가 나요.","sp":"img/plants/s2.jpg","c":0,"r":3},{"i":"babys_breath","t":"med","n":"안개꽃","s":"정원 · 꽃","p":null,"f":"안개꽃은 작은 꽃이 모여 안개처럼 보여서 붙은 이름이에요.","sp":"img/plants/s2.jpg","c":1,"r":3},{"i":"fern","t":"med","n":"고사리","s":"숲 · 양치식물","p":null,"f":"고사리는 꽃이 피지 않고 포자로 번식해요.","sp":"img/plants/s2.jpg","c":2,"r":3},{"i":"balsam","t":"med","n":"봉선화","s":"마당 · 꽃","p":null,"f":"봉선화 꽃잎으로 손톱을 물들이는 놀이를 해요.","sp":"img/plants/s2.jpg","c":3,"r":3},{"i":"rapeseed","t":"med","n":"유채꽃","s":"봄 들판 · 꽃","p":null,"f":"유채꽃밭은 노란 물결처럼 보여서 봄 사진 찍기 좋아요.","sp":"img/plants/s2.jpg","c":4,"r":3},{"i":"welwitschia","t":"hard","n":"웰위치아","s":"나미브 사막 · 식물","p":null,"f":"웰위치아는 잎이 두 장뿐인데, 1,000년 넘게 사는 식물이에요.","sp":"img/plants/s3.jpg","c":0,"r":0},{"i":"rafflesia","t":"hard","n":"라플레시아","s":"열대 · 꽃","p":null,"f":"라플레시아는 세계에서 가장 큰 꽃으로, 지름이 1m까지 자라요.","sp":"img/plants/s3.jpg","c":1,"r":0},{"i":"titan_arum","t":"hard","n":"타이탄아룸","s":"열대 · 꽃","p":null,"f":"타이탄아룸은 꽃대가 3m까지 자라고, 고약한 냄새로 벌레를 부르는 꽃이에요.","sp":"img/plants/s3.jpg","c":2,"r":0},{"i":"sequoia","t":"hard","n":"자이언트세쿼이아","s":"북미 · 나무","p":null,"f":"자이언트세쿼이아는 세계에서 가장 큰 나무로, 100m 넘게 자라요.","sp":"img/plants/s3.jpg","c":3,"r":0},{"i":"victoria_lily","t":"hard","n":"빅토리아수련","s":"아마존 · 수생식물","p":null,"f":"빅토리아수련 잎은 지름 3m까지 커져서 어린아이가 올라가도 가라앉지 않아요.","sp":"img/plants/s3.jpg","c":4,"r":0},{"i":"cycad","t":"hard","n":"소철","s":"따뜻한 지방 · 겉씨식물","p":null,"f":"소철은 공룡이 살던 시절부터 있던 아주 오래된 식물이에요.","sp":"img/plants/s3.jpg","c":0,"r":1},{"i":"hangang_orchid","t":"hard","n":"한란","s":"제주 · 난초","p":null,"f":"한란은 겨울에 피는 난초로, 향기가 좋아 옛사람들이 아꼈어요.","sp":"img/plants/s3.jpg","c":1,"r":1},{"i":"wind_orchid","t":"hard","n":"풍란","s":"바위 · 난초","p":null,"f":"풍란은 흙 없이 바위에 붙어 공기 중의 물로 살아요.","sp":"img/plants/s3.jpg","c":2,"r":1},{"i":"seokgok_orchid","t":"hard","n":"석곡","s":"바위 · 난초","p":null,"f":"석곡은 바위틈에서 자라며, 꽃이 소복소복 모여 피어요.","sp":"img/plants/s3.jpg","c":3,"r":1},{"i":"ghost_orchid","t":"hard","n":"고스트오키드","s":"플로리다 습지 · 난초","p":null,"f":"고스트오키드는 잎이 없어서 뿌리로 광합성을 하며 살아요.","sp":"img/plants/s3.jpg","c":4,"r":1},{"i":"snowdrop","t":"hard","n":"스노우드롭","s":"유럽 · 꽃","p":null,"f":"스노우드롭은 눈을 뚫고 가장 먼저 피는 봄꽃이에요.","sp":"img/plants/s3.jpg","c":0,"r":2},{"i":"edelweiss","t":"hard","n":"에델바이스","s":"알프스 · 꽃","p":null,"f":"에델바이스는 높은 산의 추위를 견디며 하얀 꽃을 피워요.","sp":"img/plants/s3.jpg","c":1,"r":2},{"i":"protea","t":"hard","n":"프로테아","s":"남아프리카 · 꽃","p":null,"f":"프로테아는 남아프리카의 나라꽃으로, 꽃이 아주 크고 단단해요.","sp":"img/plants/s3.jpg","c":2,"r":2},{"i":"bougainvillea","t":"hard","n":"부겐빌레아","s":"열대 · 덩굴","p":null,"f":"부겐빌레아의 자주색은 꽃잎이 아니라 꽃을 감싼 잎의 색이에요.","sp":"img/plants/s3.jpg","c":3,"r":2},{"i":"mandrake","t":"hard","n":"맨드레이크","s":"지중해 · 식물","p":null,"f":"맨드레이크의 뿌리는 사람 모양처럼 생겨서 옛이야기에 자주 나와요.","sp":"img/plants/s3.jpg","c":4,"r":2},{"i":"pachypodium","t":"hard","n":"사막장미","s":"마다가스카르 · 다육식물","p":null,"f":"사막장미는 뚱뚱한 줄기에 물을 저장하고, 가시로 몸을 지켜요.","sp":"img/plants/s3.jpg","c":0,"r":3},{"i":"lithops","t":"hard","n":"리톱스","s":"남아프리카 사막 · 다육식물","p":null,"f":"리톱스는 돌처럼 생겨서 동물들이 지나가도 알아보지 못해요.","sp":"img/plants/s3.jpg","c":1,"r":3},{"i":"agave","t":"hard","n":"아가베","s":"멕시코 · 다육식물","p":null,"f":"아가베는 10년쯤 살다가 한 번 꽃을 피우고 죽어요.","sp":"img/plants/s3.jpg","c":2,"r":3},{"i":"yucca","t":"hard","n":"유카","s":"사막 · 식물","p":null,"f":"유카는 나방과 짝을 이뤄 꽃가루를 옮기고 씨앗을 맺어요.","sp":"img/plants/s3.jpg","c":3,"r":3},{"i":"mimosa","t":"hard","n":"미모사","s":"열대 · 식물","p":null,"f":"미모사는 잎을 건드리면 오므라들어서 “부끄럼쟁이 풀”이라고 해요.","sp":"img/plants/s3.jpg","c":4,"r":3}],"pw":480,"ph":320,"sheets":3},{"id":"fruits","emoji":"🍓","name":"과일","desc":"과일 사진을 보고 이름 맞히기","ask":"이 과일은 무엇일까요?","frame":"art","pw":480,"ph":320,"items":[{"i":"apple","t":"easy","n":"사과","s":"장미과 · 빨간 과일","p":null,"f":"사과 껍질에는 몸에 좋은 성분이 많아서 껍질째 먹으면 더 좋아요.","sp":"img/fruits/s1.jpg","c":0,"r":0},{"i":"banana","t":"easy","n":"바나나","s":"열대 과일 · 노란색","p":null,"f":"바나나는 노랗게 익을수록 달고 부드러워져요.","sp":"img/fruits/s1.jpg","c":1,"r":0},{"i":"strawberry","t":"easy","n":"딸기","s":"장미과 · 빨간 열매","p":null,"f":"딸기 겉에 콕콕 박힌 작은 점이 사실 딸기의 씨앗이에요.","sp":"img/fruits/s1.jpg","c":2,"r":0},{"i":"grape","t":"easy","n":"포도","s":"포도과 · 송이 열매","p":null,"f":"포도는 한 송이에 알이 수십 개씩 모여 달려요.","sp":"img/fruits/s1.jpg","c":3,"r":0},{"i":"watermelon","t":"easy","n":"수박","s":"박과 · 여름 과일","p":null,"f":"수박은 90% 넘게 물로 되어 있어서 여름 갈증을 풀어 줘요.","sp":"img/fruits/s1.jpg","c":4,"r":0},{"i":"tangerine","t":"easy","n":"귤","s":"운향과 · 주황색","p":null,"f":"귤은 껍질을 벗겨 먹고, 말린 껍질은 차로도 끓여요.","sp":"img/fruits/s1.jpg","c":0,"r":1},{"i":"peach","t":"easy","n":"복숭아","s":"장미과 · 솜털 과일","p":null,"f":"복숭아 겉에는 부드러운 솜털이 수북해요.","sp":"img/fruits/s1.jpg","c":1,"r":1},{"i":"kiwi","t":"easy","n":"키위","s":"열대 과일 · 초록 과육","p":null,"f":"키위는 뉴질랜드에 사는 키위새 이름을 따서 붙였어요.","sp":"img/fruits/s1.jpg","c":2,"r":1},{"i":"pineapple","t":"easy","n":"파인애플","s":"열대 과일 · 노란 과육","p":null,"f":"파인애플은 작은 열매 수십 개가 하나로 뭉쳐서 자라요.","sp":"img/fruits/s1.jpg","c":3,"r":1},{"i":"cherry","t":"easy","n":"체리","s":"장미과 · 작은 빨간 열매","p":null,"f":"체리는 꼭지가 두 개씩 짝지어 달린 것이 많아요.","sp":"img/fruits/s1.jpg","c":4,"r":1},{"i":"orange","t":"easy","n":"오렌지","s":"운향과 · 둥근 과일","p":null,"f":"오렌지는 비타민 C가 많아 감기 예방에 좋아요.","sp":"img/fruits/s1.jpg","c":0,"r":2},{"i":"melon","t":"easy","n":"멜론","s":"박과 · 그물무늬","p":null,"f":"멜론은 겉의 그물무늬가 촘촘할수록 달다고 해요.","sp":"img/fruits/s1.jpg","c":1,"r":2},{"i":"coconut","t":"easy","n":"코코넛","s":"야자과 · 갈색 열매","p":null,"f":"코코넛 속에는 마실 수 있는 달콤한 물이 들어 있어요.","sp":"img/fruits/s1.jpg","c":2,"r":2},{"i":"tomato","t":"easy","n":"토마토","s":"가지과 · 빨간 열매","p":null,"f":"토마토는 채소처럼 먹지만 식물학에서는 과일이에요.","sp":"img/fruits/s1.jpg","c":3,"r":2},{"i":"chamoe","t":"easy","n":"참외","s":"박과 · 노란 여름 과일","p":null,"f":"참외는 노란 껍질에 초록 줄무늬가 있는 여름 과일이에요.","sp":"img/fruits/s1.jpg","c":4,"r":2},{"i":"chestnut","t":"easy","n":"밤","s":"참나무과 · 갈색 견과","p":null,"f":"밤은 가시가 잔뜩 난 송이 안에서 익어요.","sp":"img/fruits/s1.jpg","c":0,"r":3},{"i":"jujube","t":"easy","n":"대추","s":"갈매나무과 · 빨간 열매","p":null,"f":"대추는 빨갛게 익으면 달고, 말리면 더 달아져요.","sp":"img/fruits/s1.jpg","c":1,"r":3},{"i":"maesil","t":"easy","n":"매실","s":"장미과 · 신맛 과일","p":null,"f":"매실은 신맛이 강해서 설탕에 절여 매실청을 만들어요.","sp":"img/fruits/s1.jpg","c":2,"r":3},{"i":"yuzu","t":"easy","n":"유자","s":"운향과 · 향긋한 과일","p":null,"f":"유자는 향이 좋아서 유자차로 많이 마셔요.","sp":"img/fruits/s1.jpg","c":3,"r":3},{"i":"cherryplum","t":"easy","n":"앵두","s":"장미과 · 작은 빨간 열매","p":null,"f":"앵두는 작고 빨간 열매로, 한 입에 쏙 들어가요.","sp":"img/fruits/s1.jpg","c":4,"r":3},{"i":"mango","t":"med","n":"망고","s":"옻나무과 · 열대 과일","p":null,"f":"망고는 달콤하고 향이 진한 열대 과일이에요.","sp":"img/fruits/s2.jpg","c":0,"r":0},{"i":"blueberry","t":"med","n":"블루베리","s":"진달래과 · 작은 파란 열매","p":null,"f":"블루베리는 작고 파란 열매로, 눈에 좋은 성분이 들어 있어요.","sp":"img/fruits/s2.jpg","c":1,"r":0},{"i":"plum","t":"med","n":"자두","s":"장미과 · 보라색 과일","p":null,"f":"자두는 보라색 껍질에 노란 속살이 있어요.","sp":"img/fruits/s2.jpg","c":2,"r":0},{"i":"apricot","t":"med","n":"살구","s":"장미과 · 노란 과일","p":null,"f":"살구는 복숭아보다 작고 껍질이 매끈해요.","sp":"img/fruits/s2.jpg","c":3,"r":0},{"i":"persimmon","t":"med","n":"감","s":"감나무과 · 주황색","p":null,"f":"감은 익으면 주황색이 되고, 말리면 곶감이 돼요.","sp":"img/fruits/s2.jpg","c":4,"r":0},{"i":"pear","t":"med","n":"배","s":"장미과 · 물기 많은 과일","p":null,"f":"배는 물기가 많아 목이 아플 때 먹으면 좋아요.","sp":"img/fruits/s2.jpg","c":0,"r":1},{"i":"lemon","t":"med","n":"레몬","s":"운향과 · 신맛 과일","p":null,"f":"레몬은 아주 신맛이 나서 주스나 차에 넣어 마셔요.","sp":"img/fruits/s2.jpg","c":1,"r":1},{"i":"lime","t":"med","n":"라임","s":"운향과 · 초록 과일","p":null,"f":"라임은 레몬보다 작고 초록색이에요.","sp":"img/fruits/s2.jpg","c":2,"r":1},{"i":"pomegranate","t":"med","n":"석류","s":"부처꽃과 · 알갱이 과일","p":null,"f":"석류를 열면 루비 같은 붉은 알갱이가 가득해요.","sp":"img/fruits/s2.jpg","c":3,"r":1},{"i":"fig","t":"med","n":"무화과","s":"뽕나무과 · 달콤한 열매","p":null,"f":"무화과는 꽃이 겉으로 피지 않고 열매 속에서 익어요.","sp":"img/fruits/s2.jpg","c":4,"r":1},{"i":"grapefruit","t":"med","n":"자몽","s":"운향과 · 큰 감귤","p":null,"f":"자몽은 오렌지 닮았지만 쌉쌀한 맛이 있어요.","sp":"img/fruits/s2.jpg","c":0,"r":2},{"i":"raspberry","t":"med","n":"라즈베리","s":"장미과 · 붉은 알갱이","p":null,"f":"라즈베리는 붉은 알갱이가 모여 공 모양을 이뤄요.","sp":"img/fruits/s2.jpg","c":1,"r":2},{"i":"blackberry","t":"med","n":"블랙베리","s":"장미과 · 검붉은 열매","p":null,"f":"블랙베리는 검붉게 익고 톡톡 알갱이가 모여 있어요.","sp":"img/fruits/s2.jpg","c":2,"r":2},{"i":"cranberry","t":"med","n":"크랜베리","s":"진달래과 · 신맛 열매","p":null,"f":"크랜베리는 신맛이 강해 주스나 말린 과일로 먹어요.","sp":"img/fruits/s2.jpg","c":3,"r":2},{"i":"mulberry","t":"med","n":"오디","s":"뽕나무과 · 보라색 열매","p":null,"f":"오디는 뽕나무에 열리고, 먹으면 입술이 보라색이 돼요.","sp":"img/fruits/s2.jpg","c":4,"r":2},{"i":"nectarine","t":"med","n":"천도복숭아","s":"장미과 · 매끈한 과일","p":null,"f":"천도복숭아는 껍질에 솜털이 없이 매끈해요.","sp":"img/fruits/s2.jpg","c":0,"r":3},{"i":"gooseberry","t":"med","n":"구스베리","s":"까치밥나무과 · 초록 열매","p":null,"f":"구스베리는 초록 열매에 줄무늬가 있어요.","sp":"img/fruits/s2.jpg","c":1,"r":3},{"i":"currant","t":"med","n":"커런트","s":"까치밥나무과 · 검은 열매","p":null,"f":"커런트는 포도처럼 작은 알이 송이로 달려요.","sp":"img/fruits/s2.jpg","c":2,"r":3},{"i":"olive","t":"med","n":"올리브","s":"물푸레나무과 · 기름 열매","p":null,"f":"올리브는 기름을 짜서 요리에 쓰고, 절여서도 먹어요.","sp":"img/fruits/s2.jpg","c":3,"r":3},{"i":"kumquat","t":"med","n":"금귤","s":"운향과 · 작은 감귤","p":null,"f":"금귤은 귤을 닮았지만 아주 작아서 껍질째 먹어요.","sp":"img/fruits/s2.jpg","c":4,"r":3},{"i":"dragonfruit","t":"hard","n":"용과","s":"선인장과 · 비늘 껍질","p":null,"f":"용과는 겉이 용의 비늘 같고 속은 하얗거나 붉어요.","sp":"img/fruits/s3.jpg","c":0,"r":0},{"i":"lychee","t":"hard","n":"리치","s":"무환자나무과 · 열대 과일","p":null,"f":"리치는 껍질이 울퉁불퉁하고 속은 하얀 과육이에요.","sp":"img/fruits/s3.jpg","c":1,"r":0},{"i":"rambutan","t":"hard","n":"람부탄","s":"무환자나무과 · 털 껍질","p":null,"f":"람부탄은 겉에 부드러운 털이 나 있어요.","sp":"img/fruits/s3.jpg","c":2,"r":0},{"i":"durian","t":"hard","n":"두리안","s":"아욱과 · 가시 껍질","p":null,"f":"두리안은 냄새가 아주 강해서 '과일의 왕'이라고 불려요.","sp":"img/fruits/s3.jpg","c":3,"r":0},{"i":"passionfruit","t":"hard","n":"패션프루트","s":"시계꽃과 · 씨앗 과일","p":null,"f":"패션프루트를 자르면 노란 씨앗이 가득 들어 있어요.","sp":"img/fruits/s3.jpg","c":4,"r":0},{"i":"avocado","t":"hard","n":"아보카도","s":"녹나무과 · 기름진 과육","p":null,"f":"아보카도는 기름진 과육이 부드러워 샐러드에 넣어 먹어요.","sp":"img/fruits/s3.jpg","c":0,"r":1},{"i":"starfruit","t":"hard","n":"스타프루트","s":"괭이밥과 · 별 모양","p":null,"f":"스타프루트를 동그랗게 자르면 별 모양이 나와요.","sp":"img/fruits/s3.jpg","c":1,"r":1},{"i":"mangosteen","t":"hard","n":"망고스틴","s":"클루시아과 · 보라 껍질","p":null,"f":"망고스틴은 보라색 껍질 속에 하얀 과육이 마늘쪽처럼 들어 있어요.","sp":"img/fruits/s3.jpg","c":2,"r":1},{"i":"guava","t":"hard","n":"구아바","s":"도금양과 · 향긋한 과일","p":null,"f":"구아바는 초록 껍질 속에 분홍 과육이 있고 향이 진해요.","sp":"img/fruits/s3.jpg","c":3,"r":1},{"i":"papaya","t":"hard","n":"파파야","s":"파파야과 · 주황 과육","p":null,"f":"파파야는 주황색 과육 가운데에 까만 씨가 가득해요.","sp":"img/fruits/s3.jpg","c":4,"r":1},{"i":"jackfruit","t":"hard","n":"잭프루트","s":"뽕나무과 · 거대한 열매","p":null,"f":"잭프루트는 세계에서 가장 큰 나무 열매 중 하나예요.","sp":"img/fruits/s3.jpg","c":0,"r":2},{"i":"longan","t":"hard","n":"롱간","s":"무환자나무과 · 작은 열매","p":null,"f":"롱간은 리치를 닮았지만 더 작고 둥글어요.","sp":"img/fruits/s3.jpg","c":1,"r":2},{"i":"tamarind","t":"hard","n":"타마린드","s":"콩과 · 갈색 꼬투리","p":null,"f":"타마린드는 꼬투리 속에 끈적한 갈색 과육이 들어 있어요.","sp":"img/fruits/s3.jpg","c":2,"r":2},{"i":"sapodilla","t":"hard","n":"사포테","s":"사포테과 · 달콤한 과육","p":null,"f":"사포테는 갈색 껍질 속 과육이 달콤해요.","sp":"img/fruits/s3.jpg","c":3,"r":2},{"i":"cherimoya","t":"hard","n":"체리모야","s":"뽕나무과 · 무늬 껍질","p":null,"f":"체리모야는 초록 껍질에 울퉁불퉁한 무늬가 있어요.","sp":"img/fruits/s3.jpg","c":4,"r":2},{"i":"pomelo","t":"hard","n":"포멜로","s":"운향과 · 가장 큰 감귤","p":null,"f":"포멜로는 귤 종류 중에서 가장 커요.","sp":"img/fruits/s3.jpg","c":0,"r":3},{"i":"salak","t":"hard","n":"살락","s":"야자과 · 뱀 비늘 껍질","p":null,"f":"살락은 뱀 비늘 같은 갈색 껍질을 하고 있어요.","sp":"img/fruits/s3.jpg","c":1,"r":3},{"i":"sugarapple","t":"hard","n":"커스터드애플","s":"뽕나무과 · 크림 과육","p":null,"f":"커스터드애플은 과육이 커스터드 크림처럼 부드러워요.","sp":"img/fruits/s3.jpg","c":2,"r":3},{"i":"loquat","t":"hard","n":"비파","s":"장미과 · 노란 열매","p":null,"f":"비파는 노란 열매가 잎 사이에 모여 달려요.","sp":"img/fruits/s3.jpg","c":3,"r":3},{"i":"acerola","t":"hard","n":"아세로라","s":"말피기과 · 작은 빨간 열매","p":null,"f":"아세로라는 작은 빨간 열매로 비타민 C가 아주 많아요.","sp":"img/fruits/s3.jpg","c":4,"r":3}]},{"id":"capitals","emoji":"🏛️","name":"수도","desc":"나라를 보고 수도 이름 맞히기","ask":"이 나라의 수도는?","frame":"art","items":[{"i":"kr","t":"easy","n":"서울","s":"대한민국 · 아시아","p":"대한민국의 수도는?","f":"경복궁과 한강이 있고, 우리나라에서 사람이 가장 많이 모여 사는 도시예요.","sp":"img/flags/s1.png","c":0,"r":0},{"i":"us","t":"easy","n":"워싱턴 D.C.","s":"미국 · 북아메리카","p":"미국의 수도는?","f":"뉴욕이 아니라 워싱턴 D.C.! 하얀 돔의 국회의사당이 있어요.","sp":"img/flags/s1.png","c":1,"r":0},{"i":"jp","t":"easy","n":"도쿄","s":"일본 · 아시아","p":"일본의 수도는?","f":"세계에서 사람이 가장 많은 도시 중 하나예요. 멀리 후지산이 보여요.","sp":"img/flags/s1.png","c":2,"r":0},{"i":"gb","t":"easy","n":"런던","s":"영국 · 유럽","p":"영국의 수도는?","f":"빨간 2층 버스와 시계탑 '빅벤'이 아주 유명해요.","sp":"img/flags/s1.png","c":3,"r":0},{"i":"fr","t":"easy","n":"파리","s":"프랑스 · 유럽","p":"프랑스의 수도는?","f":"에펠탑과 루브르 박물관이 있는 예술의 도시예요.","sp":"img/flags/s1.png","c":4,"r":0},{"i":"de","t":"easy","n":"베를린","s":"독일 · 유럽","p":"독일의 수도는?","f":"예전에 동과 서로 갈라져 있었고, 베를린 장벽이 있던 도시예요.","sp":"img/flags/s1.png","c":0,"r":1},{"i":"it","t":"easy","n":"로마","s":"이탈리아 · 유럽","p":"이탈리아의 수도는?","f":"2천 년도 더 된 콜로세움 경기장이 아직 남아 있어요.","sp":"img/flags/s1.png","c":1,"r":1},{"i":"es","t":"easy","n":"마드리드","s":"스페인 · 유럽","p":"스페인의 수도는?","f":"스페인 한가운데에 있어서 '가운데'라는 뜻의 이름이 붙었어요.","sp":"img/flags/s1.png","c":2,"r":1},{"i":"ca","t":"easy","n":"오타와","s":"캐나다 · 북아메리카","p":"캐나다의 수도는?","f":"토론토가 더 크지만 수도는 오타와! 겨울엔 운하가 얼어 스케이트를 타요.","sp":"img/flags/s1.png","c":3,"r":1},{"i":"au","t":"easy","n":"캔버라","s":"호주 · 오세아니아","p":"호주의 수도는?","f":"시드니가 아니라 캔버라! 나라를 새로 만들 때 계획해서 지은 도시예요.","sp":"img/flags/s1.png","c":4,"r":1},{"i":"cn","t":"easy","n":"베이징","s":"중국 · 아시아","p":"중국의 수도는?","f":"자금성이 있고, 만리장성도 가까워요. '북쪽의 수도'라는 뜻이에요.","sp":"img/flags/s1.png","c":0,"r":2},{"i":"br","t":"easy","n":"브라질리아","s":"브라질 · 남아메리카","p":"브라질의 수도는?","f":"리우데자네이루가 아니라 브라질리아! 하늘에서 보면 비행기 모양이에요.","sp":"img/flags/s1.png","c":1,"r":2},{"i":"ch","t":"easy","n":"베른","s":"스위스 · 유럽","p":"스위스의 수도는?","f":"옛 시계탑과 곰 공원이 있는 구시가지가 예뻐요.","sp":"img/flags/s1.png","c":2,"r":2},{"i":"se","t":"easy","n":"스톡홀름","s":"스웨덴 · 유럽","p":"스웨덴의 수도는?","f":"바다 위 섬 14개에 걸쳐 다리를 이어 만든 도시예요.","sp":"img/flags/s1.png","c":3,"r":2},{"i":"vn","t":"easy","n":"하노이","s":"베트남 · 아시아","p":"베트남의 수도는?","f":"호안끼엠 호수가 있고, 오토바이가 아주 많아요.","sp":"img/flags/s1.png","c":4,"r":2},{"i":"th","t":"easy","n":"방콕","s":"태국 · 아시아","p":"태국의 수도는?","f":"정식 이름이 세계에서 가장 긴 도시 이름이래요. 금빛 사원이 많아요.","sp":"img/flags/s1.png","c":0,"r":3},{"i":"in","t":"easy","n":"뉴델리","s":"인도 · 아시아","p":"인도의 수도는?","f":"옛 도시 델리 옆에 새로 지은 '새 델리'라는 뜻이에요.","sp":"img/flags/s1.png","c":1,"r":3},{"i":"tr","t":"easy","n":"앙카라","s":"튀르키예 · 아시아·유럽","p":"튀르키예의 수도는?","f":"이스탄불이 아니라 앙카라! 털이 긴 '앙고라' 염소로 유명했어요.","sp":"img/flags/s1.png","c":2,"r":3},{"i":"mx","t":"easy","n":"멕시코시티","s":"멕시코 · 북아메리카","p":"멕시코의 수도는?","f":"옛날 아즈텍 사람들이 호수 한가운데에 세운 도시예요.","sp":"img/flags/s1.png","c":3,"r":3},{"i":"eg","t":"easy","n":"카이로","s":"이집트 · 아프리카","p":"이집트의 수도는?","f":"나일강 옆에 있고, 가까이에 피라미드가 있어요.","sp":"img/flags/s1.png","c":4,"r":3},{"i":"gr","t":"med","n":"아테네","s":"그리스 · 유럽","p":"그리스의 수도는?","f":"파르테논 신전이 있는 언덕이 도시 한가운데 있어요.","sp":"img/flags/s2.png","c":0,"r":0},{"i":"nl","t":"med","n":"암스테르담","s":"네덜란드 · 유럽","p":"네덜란드의 수도는?","f":"운하가 거미줄처럼 이어지고, 자전거가 차보다 많아요.","sp":"img/flags/s2.png","c":1,"r":0},{"i":"no","t":"med","n":"오슬로","s":"노르웨이 · 유럽","p":"노르웨이의 수도는?","f":"바다가 길게 쭉 들어온 '피오르' 끝에 있어요. 노벨평화상도 여기서 줘요.","sp":"img/flags/s2.png","c":2,"r":0},{"i":"dk","t":"med","n":"코펜하겐","s":"덴마크 · 유럽","p":"덴마크의 수도는?","f":"인어공주 동상과 알록달록한 니하운 항구가 유명해요.","sp":"img/flags/s2.png","c":3,"r":0},{"i":"fi","t":"med","n":"헬싱키","s":"핀란드 · 유럽","p":"핀란드의 수도는?","f":"겨울에는 해가 아주 짧게 떠요. 사우나가 생활 속에 있어요.","sp":"img/flags/s2.png","c":4,"r":0},{"i":"pl","t":"med","n":"바르샤바","s":"폴란드 · 유럽","p":"폴란드의 수도는?","f":"전쟁으로 무너졌다가 옛 모습 그대로 다시 세운 도시예요.","sp":"img/flags/s2.png","c":0,"r":1},{"i":"be","t":"med","n":"브뤼셀","s":"벨기에 · 유럽","p":"벨기에의 수도는?","f":"유럽연합의 중심 도시이고, 와플과 초콜릿이 유명해요.","sp":"img/flags/s2.png","c":1,"r":1},{"i":"pt","t":"med","n":"리스본","s":"포르투갈 · 유럽","p":"포르투갈의 수도는?","f":"노란 트램 28번이 가파른 언덕 골목을 누벼요.","sp":"img/flags/s2.png","c":2,"r":1},{"i":"ar","t":"med","n":"부에노스아이레스","s":"아르헨티나 · 남아메리카","p":"아르헨티나의 수도는?","f":"'좋은 공기'라는 뜻이고, 탱고가 시작된 도시예요.","sp":"img/flags/s2.png","c":3,"r":1},{"i":"ru","t":"med","n":"모스크바","s":"러시아 · 유럽·아시아","p":"러시아의 수도는?","f":"붉은 광장과 양파 모양 지붕 성당이 있어요.","sp":"img/flags/s2.png","c":4,"r":1},{"i":"id","t":"med","n":"자카르타","s":"인도네시아 · 아시아","p":"인도네시아의 수도는?","f":"자바섬 북쪽 바닷가에 있는 큰 항구 도시예요.","sp":"img/flags/s2.png","c":0,"r":2},{"i":"my","t":"med","n":"쿠알라룸푸르","s":"말레이시아 · 아시아","p":"말레이시아의 수도는?","f":"쌍둥이 빌딩 '페트로나스 타워'가 하늘을 찔러요.","sp":"img/flags/s2.png","c":1,"r":2},{"i":"ph","t":"med","n":"마닐라","s":"필리핀 · 아시아","p":"필리핀의 수도는?","f":"바다 옆에 있고, 지프니라는 알록달록한 버스가 다녀요.","sp":"img/flags/s2.png","c":2,"r":2},{"i":"za","t":"med","n":"프리토리아","s":"남아프리카공화국 · 아프리카","p":"남아프리카공화국의 수도는?","f":"남아프리카공화국은 수도가 세 개! 그중 하나가 프리토리아예요.","sp":"img/flags/s2.png","c":3,"r":2},{"i":"ke","t":"med","n":"나이로비","s":"케냐 · 아프리카","p":"케냐의 수도는?","f":"사파리를 떠나는 여행의 출발점이 되는 도시예요.","sp":"img/flags/s2.png","c":4,"r":2},{"i":"ae","t":"med","n":"아부다비","s":"아랍에미리트 · 아시아","p":"아랍에미리트의 수도는?","f":"두바이가 아니라 아부다비! 아주 큰 모스크가 있어요.","sp":"img/flags/s2.png","c":0,"r":3},{"i":"il","t":"med","n":"예루살렘","s":"이스라엘 · 아시아","p":"이스라엘의 수도는?","f":"여러 종교의 성지가 모여 있는 아주 오래된 도시예요.","sp":"img/flags/s2.png","c":1,"r":3},{"i":"sg","t":"med","n":"싱가포르","s":"싱가포르 · 아시아","p":"싱가포르의 수도는?","f":"나라 이름과 수도 이름이 똑같아요. 도시가 곧 나라예요.","sp":"img/flags/s2.png","c":2,"r":3},{"i":"cu","t":"med","n":"아바나","s":"쿠바 · 북아메리카","p":"쿠바의 수도는?","f":"옛날 자동차가 거리를 달리고, 살사 음악이 흘러요.","sp":"img/flags/s2.png","c":3,"r":3},{"i":"cl","t":"med","n":"산티아고","s":"칠레 · 남아메리카","p":"칠레의 수도는?","f":"눈 덮인 안데스산맥 봉우리가 도시 뒤로 보여요.","sp":"img/flags/s2.png","c":4,"r":3},{"i":"is","t":"hard","n":"레이캬비크","s":"아이슬란드 · 유럽","p":"아이슬란드의 수도는?","f":"세계에서 가장 북쪽에 있는 수도예요. 겨울엔 오로라가 보여요.","sp":"img/flags/s3.png","c":0,"r":0},{"i":"ie","t":"hard","n":"더블린","s":"아일랜드 · 유럽","p":"아일랜드의 수도는?","f":"옛 성과 기네스 맥주로 유명한 도시예요.","sp":"img/flags/s3.png","c":1,"r":0},{"i":"cz","t":"hard","n":"프라하","s":"체코 · 유럽","p":"체코의 수도는?","f":"백 개의 첨탑이 있는 도시라고 불려요.","sp":"img/flags/s3.png","c":2,"r":0},{"i":"hu","t":"hard","n":"부다페스트","s":"헝가리 · 유럽","p":"헝가리의 수도는?","f":"다뉴브강이 도시를 '부다'와 '페스트' 두 편으로 나눠요.","sp":"img/flags/s3.png","c":3,"r":0},{"i":"at","t":"hard","n":"빈","s":"오스트리아 · 유럽","p":"오스트리아의 수도는?","f":"모차르트가 살았고, 세계에서 가장 오래된 동물원이 있어요.","sp":"img/flags/s3.png","c":4,"r":0},{"i":"hr","t":"hard","n":"자그레브","s":"크로아티아 · 유럽","p":"크로아티아의 수도는?","f":"빨간 트램과 쌍둥이 첨탑 성당이 있는 내륙 도시예요.","sp":"img/flags/s3.png","c":0,"r":1},{"i":"rs","t":"hard","n":"베오그라드","s":"세르비아 · 유럽","p":"세르비아의 수도는?","f":"두 강이 만나는 자리에 세운 오래된 도시예요.","sp":"img/flags/s3.png","c":1,"r":1},{"i":"ua","t":"hard","n":"키이우","s":"우크라이나 · 유럽","p":"우크라이나의 수도는?","f":"금빛 돔 성당이 많아요. 이름은 옛 영웅 '키'에서 왔대요.","sp":"img/flags/s3.png","c":2,"r":1},{"i":"bg","t":"hard","n":"소피아","s":"불가리아 · 유럽","p":"불가리아의 수도는?","f":"로마 시대 유적이 도시 지하에 그대로 남아 있어요.","sp":"img/flags/s3.png","c":3,"r":1},{"i":"ro","t":"hard","n":"부쿠레슈티","s":"루마니아 · 유럽","p":"루마니아의 수도는?","f":"파리를 닮아 '작은 파리'라고도 불렸어요.","sp":"img/flags/s3.png","c":4,"r":1},{"i":"ma","t":"hard","n":"라바트","s":"모로코 · 아프리카","p":"모로코의 수도는?","f":"카사블랑카가 아니라 라바트! 바다 옆에 있는 수도예요.","sp":"img/flags/s3.png","c":0,"r":2},{"i":"et","t":"hard","n":"아디스아바바","s":"에티오피아 · 아프리카","p":"에티오피아의 수도는?","f":"아프리카 연합 본부가 있고, 이름은 '새로운 꽃'이라는 뜻이에요.","sp":"img/flags/s3.png","c":1,"r":2},{"i":"gh","t":"hard","n":"아크라","s":"가나 · 아프리카","p":"가나의 수도는?","f":"기니만 바닷가에 있는 항구 도시예요.","sp":"img/flags/s3.png","c":2,"r":2},{"i":"ng","t":"hard","n":"아부자","s":"나이지리아 · 아프리카","p":"나이지리아의 수도는?","f":"라고스가 아니라 아부자! 나라 한가운데에 새로 만든 수도예요.","sp":"img/flags/s3.png","c":3,"r":2},{"i":"co","t":"hard","n":"보고타","s":"콜롬비아 · 남아메리카","p":"콜롬비아의 수도는?","f":"해발 2,600m 높은 산 위 분지에 자리 잡고 있어요.","sp":"img/flags/s3.png","c":4,"r":2},{"i":"pe","t":"hard","n":"리마","s":"페루 · 남아메리카","p":"페루의 수도는?","f":"비가 거의 안 오는 사막 옆에 있어서 늘 안개가 껴요.","sp":"img/flags/s3.png","c":0,"r":3},{"i":"uy","t":"hard","n":"몬테비데오","s":"우루과이 · 남아메리카","p":"우루과이의 수도는?","f":"강 건너편에 아르헨티나가 보이는 바닷가 도시예요.","sp":"img/flags/s3.png","c":1,"r":3},{"i":"nz","t":"hard","n":"웰링턴","s":"뉴질랜드 · 오세아니아","p":"뉴질랜드의 수도는?","f":"세계에서 가장 남쪽에 있는 수도예요. 바람이 아주 세요.","sp":"img/flags/s3.png","c":2,"r":3},{"i":"kz","t":"hard","n":"아스타나","s":"카자흐스탄 · 아시아","p":"카자흐스탄의 수도는?","f":"겨울에 영하 40도까지 내려가는 아주 추운 수도예요.","sp":"img/flags/s3.png","c":3,"r":3},{"i":"mn","t":"hard","n":"울란바토르","s":"몽골 · 아시아","p":"몽골의 수도는?","f":"세계에서 가장 추운 수도예요. 이름은 '붉은 영웅'이라는 뜻이에요.","sp":"img/flags/s3.png","c":4,"r":3}],"pw":3,"ph":2,"sheets":0},{"id":"people","emoji":"👑","name":"인물 · 위인","desc":"위인 그림을 보고 이름 맞히기","ask":"이 인물은 누구일까요?","frame":"art","items":[{"i":"sejong","t":"easy","n":"세종대왕","s":"조선 · 왕","p":"훈민정음을 만든 조선의 왕은?","f":"세종대왕은 백성이 쉽게 읽을 수 있도록 한글(훈민정음)을 만들었어요.","sp":"img/people/s1.jpg","c":0,"r":0},{"i":"yi_sunsin","t":"easy","n":"이순신","s":"조선 · 장군","p":"거북선을 이끌고 왜군을 물리친 조선의 장군은?","f":"이순신 장군은 거북선을 앞세워 한산도 대첩에서 큰 승리를 거뒀어요.","sp":"img/people/s1.jpg","c":1,"r":0},{"i":"yu_gwansun","t":"easy","n":"유관순","s":"독립운동가","p":"1919년 만세 운동에서 당당히 외친 소녀는?","f":"유관순은 1919년 아우내 장터에서 “대한 독립 만세!”를 외쳤어요.","sp":"img/people/s1.jpg","c":2,"r":0},{"i":"ahn_junggeun","t":"easy","n":"안중근","s":"독립운동가","p":"하얼빈에서 이토 히로부미를 저격한 독립운동가는?","f":"안중근은 평화를 지키려는 마음으로 하얼빈에서 총을 들었어요.","sp":"img/people/s1.jpg","c":3,"r":0},{"i":"jang_yeongsil","t":"easy","n":"장영실","s":"조선 · 과학자","p":"자격루와 앙부일구를 만든 조선의 과학자는?","f":"장영실은 물시계인 자격루와 해시계인 앙부일구를 만들어 시간을 알게 했어요.","sp":"img/people/s1.jpg","c":4,"r":0},{"i":"sinsaimdang","t":"easy","n":"신사임당","s":"조선 · 화가","p":"포도 그림으로 유명한 조선의 여성 화가는?","f":"신사임당은 포도와 풀벌레를 섬세하게 그린 조선의 화가이자 어머니였어요.","sp":"img/people/s1.jpg","c":0,"r":1},{"i":"kim_gu","t":"easy","n":"김구","s":"독립운동가","p":"대한민국 임시정부를 이끈 독립운동가는?","f":"김구는 평생 나라가 하나 되고 평화로워지기를 바랐어요.","sp":"img/people/s1.jpg","c":1,"r":1},{"i":"jeong_yakyong","t":"easy","n":"정약용","s":"조선 · 실학자","p":"거중기를 설계한 조선의 실학자는?","f":"정약용은 배를 침몰시키지 않고 다리를 놓는 “거중기”를 설계했어요.","sp":"img/people/s1.jpg","c":2,"r":1},{"i":"edison","t":"easy","n":"에디슨","s":"미국 · 발명가","p":"전구를 실용화한 미국의 발명가는?","f":"에디슨은 전구를 오래 켜 두는 방법을 찾아 밤을 환하게 만들었어요.","sp":"img/people/s1.jpg","c":3,"r":1},{"i":"einstein","t":"easy","n":"아인슈타인","s":"독일 · 과학자","p":"상대성이론을 발표한 과학자는?","f":"아인슈타인은 시간과 공간이 상황에 따라 달라진다는 놀라운 생각으로 물리학을 바꿨어요.","sp":"img/people/s1.jpg","c":4,"r":1},{"i":"newton","t":"easy","n":"뉴턴","s":"영국 · 과학자","p":"사과가 떨어지는 모습에서 인력을 생각한 과학자는?","f":"뉴턴은 사과가 떨어지는 것을 보고 만유인력을 떠올렸다는 이야기가 있어요.","sp":"img/people/s1.jpg","c":0,"r":2},{"i":"marie_curie","t":"easy","n":"마리 퀴리","s":"폴란드 · 과학자","p":"노벨상을 두 번 받은 여성 과학자는?","f":"마리 퀴리는 라듐을 발견해 노벨상을 두 번 받은 과학자예요.","sp":"img/people/s1.jpg","c":1,"r":2},{"i":"wright_brothers","t":"easy","n":"라이트 형제","s":"미국 · 발명가","p":"최초의 동력 비행기를 만든 형제는?","f":"라이트 형제는 1903년 사람이 타는 비행기를 처음으로 띄웠어요.","sp":"img/people/s1.jpg","c":2,"r":2},{"i":"mozart","t":"easy","n":"모차르트","s":"오스트리아 · 음악가","p":"다섯 살에 작곡을 시작한 음악가는?","f":"모차르트는 다섯 살에 작곡을 시작한 음악 천재였어요.","sp":"img/people/s1.jpg","c":3,"r":2},{"i":"beethoven","t":"easy","n":"베토벤","s":"독일 · 음악가","p":"귀가 들리지 않아도 운명 교향곡을 쓴 음악가는?","f":"베토벤은 귀가 들리지 않게 된 뒤에도 “운명 교향곡”을 완성했어요.","sp":"img/people/s1.jpg","c":4,"r":2},{"i":"da_vinci","t":"easy","n":"다빈치","s":"이탈리아 · 예술가","p":"모나리자를 그린 이탈리아의 예술가는?","f":"다빈치는 “모나리자”를 그리고 비행 기계까지 설계한 천재예요.","sp":"img/people/s1.jpg","c":0,"r":3},{"i":"napoleon","t":"easy","n":"나폴레옹","s":"프랑스 · 황제","p":"프랑스 혁명 뒤 황제가 된 장군은?","f":"나폴레옹은 프랑스의 황제가 되어 유럽을 크게 바꿨어요.","sp":"img/people/s1.jpg","c":1,"r":3},{"i":"cleopatra","t":"easy","n":"클레오파트라","s":"이집트 · 여왕","p":"고대 이집트를 다스린 여왕은?","f":"클레오파트라는 이집트를 다스린 여왕으로 여러 나라 말을 했어요.","sp":"img/people/s1.jpg","c":2,"r":3},{"i":"columbus","t":"easy","n":"콜럼버스","s":"이탈리아 · 탐험가","p":"1492년 대서양을 건너 신대륙에 닿은 탐험가는?","f":"콜럼버스는 대서양을 건너 1492년 미국 땅에 닿았어요.","sp":"img/people/s1.jpg","c":3,"r":3},{"i":"lincoln","t":"easy","n":"링컨","s":"미국 · 대통령","p":"노예제 폐지를 이끈 미국 대통령은?","f":"링컨은 노예제를 없애는 데 힘쓴 미국의 대통령이에요.","sp":"img/people/s1.jpg","c":4,"r":3},{"i":"gwanggaeto","t":"med","n":"광개토대왕","s":"고구려 · 왕","p":"고구려의 땅을 크게 넓힌 왕은?","f":"광개토대왕은 고구려의 땅을 크게 넓혀 “영락”이라는 연호를 썼어요.","sp":"img/people/s2.jpg","c":0,"r":0},{"i":"eulji_mundeok","t":"med","n":"을지문덕","s":"고구려 · 장군","p":"살수대첩에서 수나라 군대를 이긴 장군은?","f":"을지문덕은 살수에서 수나라 군대를 물리친 고구려의 장군이에요.","sp":"img/people/s2.jpg","c":1,"r":0},{"i":"gang_gamchan","t":"med","n":"강감찬","s":"고려 · 장군","p":"귀주대첩에서 거란을 이긴 고려의 장군은?","f":"강감찬은 귀주대첩에서 거란군을 크게 물리쳤어요.","sp":"img/people/s2.jpg","c":2,"r":0},{"i":"choi_museon","t":"med","n":"최무선","s":"고려 · 과학자","p":"고려에서 화약을 만든 과학자는?","f":"최무선은 화약을 만들어 화포로 왜구를 물리쳤어요.","sp":"img/people/s2.jpg","c":3,"r":0},{"i":"heo_jun","t":"med","n":"허준","s":"조선 · 의학자","p":"동의보감을 지은 조선의 의학자는?","f":"허준은 “동의보감”을 지어 많은 사람의 병을 고쳤어요.","sp":"img/people/s2.jpg","c":4,"r":0},{"i":"yi_i","t":"med","n":"이이","s":"조선 · 학자","p":"율곡이라는 호를 가진 조선의 학자는?","f":"이이는 “율곡”이라 불리는 조선의 학자로, 나라를 위한 공부를 강조했어요.","sp":"img/people/s2.jpg","c":0,"r":1},{"i":"yi_hwang","t":"med","n":"이황","s":"조선 · 학자","p":"퇴계라는 호를 가진 조선의 학자는?","f":"이황은 “퇴계”라 불리며 후배를 가르치는 일을 소중히 여겼어요.","sp":"img/people/s2.jpg","c":1,"r":1},{"i":"jeongjo","t":"med","n":"정조","s":"조선 · 왕","p":"수원 화성을 쌓은 조선의 왕은?","f":"정조는 수원 화성을 쌓고 규장각을 만들어 인재를 키웠어요.","sp":"img/people/s2.jpg","c":2,"r":1},{"i":"kim_jeongho","t":"med","n":"김정호","s":"조선 · 지리학자","p":"대동여지도를 만든 조선의 지리학자는?","f":"김정호는 “대동여지도”를 만들어 우리나라 지도를 그렸어요.","sp":"img/people/s2.jpg","c":3,"r":1},{"i":"hanyongun","t":"med","n":"한용운","s":"독립운동가 · 시인","p":"시집 《님의 침묵》을 쓴 승려 독립운동가는?","f":"한용운은 《님의 침묵》을 쓴 시인이자, 나라를 되찾으려 애쓴 독립운동가예요.","sp":"img/people/s2.jpg","c":4,"r":1},{"i":"jeon_bongjun","t":"med","n":"전봉준","s":"조선 · 농민운동가","p":"녹두 장군이라 불린 농민운동 지도자는?","f":"전봉준은 “녹두 장군”이라 불리며 농민들을 이끌었어요.","sp":"img/people/s2.jpg","c":0,"r":2},{"i":"kim_yusin","t":"med","n":"김유신","s":"신라 · 장군","p":"신라의 삼국 통일을 이끈 장군은?","f":"김유신은 신라가 삼국을 통일하는 데 힘을 보탠 장군이에요.","sp":"img/people/s2.jpg","c":1,"r":2},{"i":"jeongmongju","t":"med","n":"정몽주","s":"고려 · 문신","p":"고려를 끝까지 지키다 선죽교에서 죽은 충신은?","f":"정몽주는 고려를 지키려다 이방원의 부하에게 선죽교에서 죽임을 당했어요.","sp":"img/people/s2.jpg","c":2,"r":2},{"i":"park_jiwon","t":"med","n":"박지원","s":"조선 · 작가","p":"열하일기를 쓴 조선의 작가는?","f":"박지원은 “열하일기”를 쓰고 “양반전” 같은 재미있는 이야기를 남겼어요.","sp":"img/people/s2.jpg","c":3,"r":2},{"i":"gandhi","t":"med","n":"간디","s":"인도 · 독립운동가","p":"비폭력으로 인도 독립을 이끈 사람은?","f":"간디는 폭력 없이 인도를 독립으로 이끈 “비폭력”의 상징이에요.","sp":"img/people/s2.jpg","c":4,"r":2},{"i":"mandela","t":"med","n":"만델라","s":"남아프리카 · 대통령","p":"남아프리카의 첫 흑인 대통령은?","f":"만델라는 오랜 감옥 생활 뒤에 남아프리카의 대통령이 되었어요.","sp":"img/people/s2.jpg","c":0,"r":3},{"i":"galileo","t":"med","n":"갈릴레오","s":"이탈리아 · 과학자","p":"망원경으로 하늘을 본 이탈리아 과학자는?","f":"갈릴레오는 망원경을 하늘로 향해 목성의 달을 발견했어요.","sp":"img/people/s2.jpg","c":1,"r":3},{"i":"shakespeare","t":"med","n":"셰익스피어","s":"영국 · 작가","p":"로미오와 줄리엣을 쓴 영국의 작가는?","f":"셰익스피어는 “로미오와 줄리엣” 같은 연극을 쓴 작가예요.","sp":"img/people/s2.jpg","c":2,"r":3},{"i":"van_gogh","t":"med","n":"반 고흐","s":"네덜란드 · 화가","p":"해바라기를 그린 화가는?","f":"반 고흐는 “해바라기”와 “별이 빛나는 밤”을 그린 화가예요.","sp":"img/people/s2.jpg","c":3,"r":3},{"i":"mlk","t":"med","n":"마틴 루터 킹","s":"미국 · 인권운동가","p":"“나는 꿈이 있습니다” 연설을 한 인권운동가는?","f":"마틴 루터 킹은 “나는 꿈이 있습니다”라는 연설로 평등을 외쳤어요.","sp":"img/people/s2.jpg","c":4,"r":3},{"i":"kim_hongdo","t":"hard","n":"김홍도","s":"조선 · 화가","p":"씨름 그림을 그린 조선의 화가는?","f":"김홍도는 “씨름”처럼 서민의 생활을 생생하게 그린 화가예요.","sp":"img/people/s3.jpg","c":0,"r":0},{"i":"sin_yunbok","t":"hard","n":"신윤복","s":"조선 · 화가","p":"아름다운 여인 그림으로 유명한 조선의 화가는?","f":"신윤복은 여인과 풍경을 곱고 화려하게 그린 화가예요.","sp":"img/people/s3.jpg","c":1,"r":0},{"i":"kim_jeonghui","t":"hard","n":"김정희","s":"조선 · 서예가","p":"추사체를 만든 조선의 서예가는?","f":"김정희는 “추사체”라는 독특한 글씨를 만든 서예가예요.","sp":"img/people/s3.jpg","c":2,"r":0},{"i":"jeong_seon","t":"hard","n":"정선","s":"조선 · 화가","p":"진경산수화를 그린 조선의 화가는?","f":"정선은 우리나라 산을 직접 보고 그린 “진경산수화”를 남겼어요.","sp":"img/people/s3.jpg","c":3,"r":0},{"i":"samyeongdang","t":"hard","n":"사명당","s":"조선 · 승려","p":"승려이면서 의병을 이끈 조선의 인물은?","f":"사명당은 승려이면서 의병을 이끌고 일본에까지 다녀온 인물이에요.","sp":"img/people/s3.jpg","c":4,"r":0},{"i":"choi_yeong","t":"hard","n":"최영","s":"고려 · 장군","p":"홍산대첩에서 왜구를 이긴 고려의 장군은?","f":"최영은 왜구를 물리친 고려의 장군으로, 홍산 대첩에서 이겼어요.","sp":"img/people/s3.jpg","c":0,"r":1},{"i":"gwonyul","t":"hard","n":"권율","s":"조선 · 장군","p":"행주대첩을 이끈 조선의 장군은?","f":"권율은 행주산성에서 적의 북을 빼앗아 역으로 쳤어요.","sp":"img/people/s3.jpg","c":1,"r":1},{"i":"jang_bogo","t":"hard","n":"장보고","s":"신라 · 장군","p":"청해진을 세운 신라의 장군은?","f":"장보고는 바다의 무역을 지키는 “청해진”을 세웠어요.","sp":"img/people/s3.jpg","c":2,"r":1},{"i":"wang_geon","t":"hard","n":"왕건","s":"고려 · 왕","p":"고려를 세운 왕은?","f":"왕건은 고려를 세우고 여러 나라를 하나로 모았어요.","sp":"img/people/s3.jpg","c":3,"r":1},{"i":"kimjwajin","t":"hard","n":"김좌진","s":"독립운동가 · 장군","p":"청산리 대첩에서 일본군을 크게 이긴 장군은?","f":"김좌진은 청산리에서 우리 군대를 이끌고 일본군을 크게 이겼어요.","sp":"img/people/s3.jpg","c":4,"r":1},{"i":"na_hyesuk","t":"hard","n":"나혜석","s":"한국 · 화가","p":"우리나라 최초의 여성 서양화가는?","f":"나혜석은 우리나라 최초의 여성 서양화가예요.","sp":"img/people/s3.jpg","c":0,"r":2},{"i":"yun_dongju","t":"hard","n":"윤동주","s":"한국 · 시인","p":"“서시”를 쓴 시인은?","f":"윤동주는 “서시”와 “별 헤는 밤”을 쓴 시인이에요.","sp":"img/people/s3.jpg","c":1,"r":2},{"i":"yi_seonggye","t":"hard","n":"이성계","s":"조선 · 왕","p":"조선을 세운 왕은?","f":"이성계는 조선을 세운 왕으로, 활을 아주 잘 쐈어요.","sp":"img/people/s3.jpg","c":2,"r":2},{"i":"yeongjo","t":"hard","n":"영조","s":"조선 · 왕","p":"조선을 52년 동안 가장 오래 다스린 왕은?","f":"영조는 52년 동안 나라를 다스리며 신하들의 싸움을 줄이려고 애썼어요.","sp":"img/people/s3.jpg","c":3,"r":2},{"i":"copernicus","t":"hard","n":"코페르니쿠스","s":"폴란드 · 과학자","p":"지구가 태양을 돈다고 밝힌 과학자는?","f":"코페르니쿠스는 “지구가 아니라 태양이 중심”이라고 밝혔어요.","sp":"img/people/s3.jpg","c":4,"r":2},{"i":"archimedes","t":"hard","n":"아르키메데스","s":"고대 그리스 · 과학자","p":"지렛대의 원리를 밝힌 고대 과학자는?","f":"아르키메데스는 지렛대 원리로 무거운 배도 움직일 수 있다고 했어요.","sp":"img/people/s3.jpg","c":0,"r":3},{"i":"tesla","t":"hard","n":"테슬라","s":"세르비아 · 발명가","p":"교류 전기를 연구한 발명가는?","f":"테슬라는 교류 전기를 연구해 오늘날 전기 사용법을 바꿨어요.","sp":"img/people/s3.jpg","c":1,"r":3},{"i":"pasteur","t":"hard","n":"파스퇴르","s":"프랑스 · 과학자","p":"저온살균법을 만든 과학자는?","f":"파스퇴르는 우유를 뜨겁게 데우는 “살균법”을 만들었어요.","sp":"img/people/s3.jpg","c":2,"r":3},{"i":"fleming","t":"hard","n":"플레밍","s":"영국 · 과학자","p":"페니실린을 발견한 과학자는?","f":"플레밍은 곰팡이에서 페니실린이라는 항생제를 발견했어요.","sp":"img/people/s3.jpg","c":3,"r":3},{"i":"darwin","t":"hard","n":"다윈","s":"영국 · 과학자","p":"진화론을 주장한 과학자는?","f":"다윈은 갈라파고스의 거북과 새를 보며 진화론을 생각했어요.","sp":"img/people/s3.jpg","c":4,"r":3}],"pw":400,"ph":533,"sheets":3}];
+</script>
+<script>
+(function(){
+  'use strict';
+
+  var GENRES = window.__GENRES__ || [];
+  var SECONDS = 10;
+  var TIERS = [
+    {k: 'easy', e: '🌱', n: '쉬움', cls: 'easy'},
+    {k: 'med',  e: '🌿', n: '보통', cls: 'med'},
+    {k: 'hard', e: '🔥', n: '어려움', cls: 'hard'}
+  ];
+  var AC = null;
+
+  var S = {
+    genre: 'flags',
+    mode: 'super',
+    queue: [],
+    idx: 0,
+    score: 0,
+    streak: 0,
+    wrong: [],
+    marks: [],
+    practice: false,
+    answered: false,
+    scored: false,
+    advancing: false,
+    timer: null,
+    deadline: 0,
+    lastSec: -1,
+    sound: true,
+    inGame: false
+  };
+
+  function el(id){ return document.getElementById(id); }
+
+  function ls(key, val){
+    try{
+      if(val === undefined) return window.localStorage.getItem(key);
+      window.localStorage.setItem(key, val);
+    }catch(e){ return null; }
+    return val;
+  }
+
+  function genreById(id){
+    for(var i = 0; i < GENRES.length; i++){
+      if(GENRES[i].id === id) return GENRES[i];
+    }
+    return null;
+  }
+
+  function curGenre(){ return genreById(S.genre); }
+
+  function tierOf(k){
+    for(var i = 0; i < TIERS.length; i++){
+      if(TIERS[i].k === k) return TIERS[i];
+    }
+    return TIERS[0];
+  }
+
+  function tierIndex(k){
+    for(var i = 0; i < TIERS.length; i++){
+      if(TIERS[i].k === k) return i;
+    }
+    return 0;
+  }
+
+  function items(){
+    var g = curGenre();
+    return (g && g.items) ? g.items : [];
+  }
+
+  /* ---------------- sound ---------------- */
+  function sfx(name){
+    if(!S.sound) return;
+    if(!(window.AudioContext || window.webkitAudioContext)) return;
+    try{
+      if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if(AC.state === 'suspended' && AC.resume) AC.resume();
+    }catch(e){ return; }
+    var seq = [];
+    if(name === 'good') seq = [[660,0.09,0],[880,0.09,0.09],[1245,0.18,0.19]];
+    else if(name === 'bad') seq = [[300,0.13,0],[190,0.22,0.13]];
+    else if(name === 'tick') seq = [[950,0.045,0]];
+    else if(name === 'time') seq = [[460,0.12,0],[340,0.2,0.12]];
+    else if(name === 'reveal') seq = [[560,0.08,0],[760,0.11,0.09]];
+    else if(name === 'stage') seq = [[523,0.1,0],[659,0.1,0.1],[880,0.1,0.2],[1175,0.24,0.3]];
+    else if(name === 'finish') seq = [[523,0.1,0],[659,0.1,0.1],[784,0.1,0.2],[1046,0.26,0.31]];
+    var t0 = AC.currentTime;
+    for(var i = 0; i < seq.length; i++){
+      try{
+        var o = AC.createOscillator();
+        var g = AC.createGain();
+        o.type = (name === 'bad' || name === 'time') ? 'sawtooth' : 'triangle';
+        o.frequency.value = seq[i][0];
+        var st = t0 + seq[i][2];
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.14, st + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + seq[i][1]);
+        o.connect(g);
+        g.connect(AC.destination);
+        o.start(st);
+        o.stop(st + seq[i][1] + 0.03);
+      }catch(e){}
+    }
+  }
+
+  function paintSound(){
+    el('soundBtn').textContent = S.sound ? '🔊' : '🔇';
+  }
+
+  /* ---------------- home ---------------- */
+  function bestKey(genre, mode){
+    return 'sq_best_' + (genre || S.genre) + '_' + (mode || S.mode);
+  }
+
+  function bestOf(genre, mode){
+    var v = parseInt(ls(bestKey(genre, mode)) || '0', 10);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function paintHome(){
+    var cards = document.querySelectorAll('.genre-card');
+    for(var i = 0; i < cards.length; i++){
+      var gid = cards[i].getAttribute('data-genre');
+      var g = genreById(gid);
+      cards[i].classList.toggle('on', gid === S.genre && !!g);
+      cards[i].classList.toggle('off', !g);
+      if(g) cards[i].disabled = false; else cards[i].disabled = true;
+      var meta = document.querySelectorAll('[data-meta="' + gid + '"]');
+      for(var m = 0; m < meta.length; m++){
+        meta[m].textContent = g ? (g.items.length + '문제') : '곧 나와요';
+      }
+      var bs = document.querySelectorAll('[data-best="' + gid + '"]');
+      var bv = g ? bestOf(gid, S.mode) : 0;
+      for(var b = 0; b < bs.length; b++){
+        bs[b].textContent = (g && bv > 0) ? ('🏆 최고 ' + bv + ' / ' + g.items.length) : '';
+      }
+    }
+    var modes = document.querySelectorAll('.mode-card');
+    for(var j = 0; j < modes.length; j++){
+      modes[j].classList.toggle('on', modes[j].getAttribute('data-mode') === S.mode);
+    }
+    var g0 = curGenre();
+    var b = g0 ? bestOf() : 0;
+    el('bestRow').innerHTML = !g0
+      ? '이 장르는 준비 중이에요.'
+      : (b > 0 ? ('🏆 최고 기록 <b>' + b + ' / ' + g0.items.length + '</b>') : '아직 기록이 없어요. 첫 도전!');
+    var sb = el('startBtn');
+    sb.textContent = g0 ? (g0.emoji + ' ' + g0.name + ' 퀴즈 시작!') : '준비 중이에요';
+    if(g0) sb.disabled = false; else sb.disabled = true;
+  }
+
+  /* ---------------- screens ---------------- */
+  function show(which){
+    var ids = ['home', 'stage', 'game', 'result'];
+    for(var i = 0; i < ids.length; i++){
+      el(ids[i]).hidden = (ids[i] !== which);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- queue ---------------- */
+  function shuffle(a){
+    var r = a.slice();
+    for(var i = r.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = r[i]; r[i] = r[j]; r[j] = t;
+    }
+    return r;
+  }
+
+  function buildQueue(){
+    var out = [];
+    var marks = [];
+    for(var i = 0; i < TIERS.length; i++){
+      var part = [];
+      var all = items();
+      for(var k = 0; k < all.length; k++){
+        if(all[k].t === TIERS[i].k) part.push(all[k]);
+      }
+      if(!part.length) continue;
+      out = out.concat(shuffle(part));
+      var next = null;
+      for(var n = i + 1; n < TIERS.length; n++){
+        var has = false;
+        for(var q = 0; q < items().length; q++){
+          if(items()[q].t === TIERS[n].k) has = true;
+        }
+        if(has){ next = TIERS[n]; break; }
+      }
+      if(next && out.length < all.length){
+        marks.push({at: out.length, done: TIERS[i], next: next});
+      }
+    }
+    S.queue = out;
+    S.marks = marks;
+  }
+
+  function markAt(idx){
+    for(var i = 0; i < S.marks.length; i++){
+      if(S.marks[i].at === idx) return S.marks[i];
+    }
+    return null;
+  }
+
+  /* ---------------- game ---------------- */
+  function beginGame(){
+    S.practice = false;
+    S.inGame = true;
+    S.score = 0;
+    S.streak = 0;
+    S.wrong = [];
+    S.idx = 0;
+    buildQueue();
+    show('game');
+    askQuestion();
+  }
+
+  function askQuestion(){
+    if(S.idx >= S.queue.length){ finish(); return; }
+    var c = S.queue[S.idx];
+    var g = curGenre();
+    var tier = tierOf(c.t);
+    S.answered = false;
+    S.scored = false;
+    S.advancing = false;
+
+    el('qnum').textContent = (S.idx + 1) + ' / ' + S.queue.length;
+    el('tierBadge').textContent = tier.e + ' ' + tier.n;
+    el('tierBadge').className = 'tier ' + tier.cls;
+    el('pbar').style.width = ((S.idx / S.queue.length) * 100) + '%';
+    el('score').textContent = S.score;
+    el('streak').textContent = S.streak >= 2 ? ('🔥 ' + S.streak + '연속') : '';
+
+    el('qask').textContent = c.p || (g && g.ask) || '';
+    if(c.sp){
+      el('flagFrame').className = 'flag-frame photo';
+      el('flagFrame').innerHTML = '<div class="quiz-photo" style="background-image:url(' + c.sp
+        + ');background-position:' + (c.c * 25) + '% ' + (c.r * 100 / 3) + '%"></div>';
+      sizePhoto();
+    }else{
+      el('flagFrame').className = (g && g.frame === 'art') ? 'flag-frame art' : 'flag-frame';
+      el('flagFrame').innerHTML = '<svg viewBox="' + c.v + '" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">' + c.a + '</svg>';
+      var vb = c.v.split(/\s+/);
+      sizeFlag(parseFloat(vb[2]), parseFloat(vb[3]));
+    }
+
+    el('reveal').hidden = true;
+    el('judge').hidden = true;
+    el('nextBtn').hidden = true;
+    el('zoom').hidden = true;
+
+    if(S.mode === 'choice'){
+      el('revealBtn').hidden = true;
+      buildChoices(c);
+    }else{
+      el('revealBtn').hidden = false;
+      el('choiceGrid').hidden = true;
+      el('choiceGrid').innerHTML = '';
+    }
+
+    startTimer(SECONDS * 1000);
+  }
+
+  function sizePhoto(){
+    var g = curGenre();
+    sizeFlag((g && g.pw) || 4, (g && g.ph) || 3);
+  }
+
+  function openZoom(){
+    var c = S.queue[S.idx], g = curGenre();
+    if(!c || !c.sp) return;
+    var pw = (g && g.pw) || 4, ph = (g && g.ph) || 3;
+    var z = el('zoomImg');
+    var w = Math.min(window.innerWidth * 0.92, window.innerHeight * 0.80 * pw / ph);
+    z.style.width = Math.round(w) + 'px';
+    z.style.height = Math.round(w * ph / pw) + 'px';
+    z.style.backgroundImage = "url('" + c.sp + "')";
+    z.style.backgroundSize = '500% 400%';
+    z.style.backgroundPosition = (c.c * 25) + '% ' + (c.r * 100 / 3) + '%';
+    el('zoomName').textContent = c.n;
+    el('zoom').hidden = false;
+    sfx('tick');
+  }
+
+  function closeZoom(){ el('zoom').hidden = true; }
+
+  function sizeFlag(w, h){
+    var area = el('flagArea');
+    var maxW = Math.max(200, area.clientWidth - 30);
+    var maxH = Math.min(window.innerHeight * 0.40, 420);
+    var fw = maxW;
+    var fh = fw * h / w;
+    if(fh > maxH){ fh = maxH; fw = fh * w / h; }
+    var hold = el('flagHold');
+    hold.style.width = Math.round(fw) + 'px';
+    hold.style.height = Math.round(fh) + 'px';
+  }
+
+  function namePool(){
+    var out = [];
+    var all = items();
+    for(var i = 0; i < all.length; i++) out.push(all[i]);
+    return out;
+  }
+
+  function buildChoices(c){
+    var pool = namePool().filter(function(f){ return f.i !== c.i; });
+    var near = pool.filter(function(f){ return f.t === c.t; });
+    var pick = near.length >= 3 ? near : pool;
+    var others = shuffle(pick).slice(0, 3);
+    var opts = shuffle([c].concat(others));
+    var g = el('choiceGrid');
+    var html = '';
+    for(var i = 0; i < opts.length; i++){
+      var cls = opts[i].n.length >= 9 ? 'choice xs' : (opts[i].n.length >= 6 ? 'choice sm' : 'choice');
+      html += '<button class="' + cls + '" data-i="' + opts[i].i + '">' + opts[i].n + '</button>';
+    }
+    g.innerHTML = html;
+    g.hidden = false;
+    var btns = g.querySelectorAll('.choice');
+    for(var k = 0; k < btns.length; k++){
+      btns[k].addEventListener('click', onChoice);
+    }
+  }
+
+  function onChoice(ev){
+    if(S.answered) return;
+    var btn = ev.currentTarget;
+    var c = S.queue[S.idx];
+    var pick = btn.getAttribute('data-i');
+    S.answered = true;
+    stopTimer();
+
+    var btns = el('choiceGrid').querySelectorAll('.choice');
+    for(var i = 0; i < btns.length; i++){
+      var id = btns[i].getAttribute('data-i');
+      if(id === c.i) btns[i].classList.add('ok');
+      else if(btns[i] === btn) btns[i].classList.add('ng');
+      btns[i].disabled = true;
+    }
+
+    if(pick === c.i) award(); else fail(c);
+    showReveal(c, false);
+    el('nextBtn').hidden = false;
+    el('pbar').style.width = (((S.idx + 1) / S.queue.length) * 100) + '%';
+  }
+
+  function award(){
+    S.score += 1;
+    S.streak += 1;
+    el('score').textContent = S.score;
+    var st = el('streak');
+    st.textContent = S.streak >= 2 ? ('🔥 ' + S.streak + '연속') : '';
+    st.classList.remove('pop');
+    void st.offsetWidth;
+    st.classList.add('pop');
+    sfx('good');
+  }
+
+  function fail(c){
+    S.streak = 0;
+    el('streak').textContent = '';
+    S.wrong.push(c);
+    sfx('bad');
+  }
+
+  function startTimer(ms){
+    stopTimer();
+    S.deadline = Date.now() + ms;
+    S.lastSec = -1;
+    el('count').className = 'count';
+    el('count').textContent = String(Math.round(ms / 1000));
+    el('timerBar').style.width = '100%';
+    S.timer = setInterval(turnTimer, 100);
+    turnTimer();
+  }
+
+  function turnTimer(){
+    var left = Math.max(0, S.deadline - Date.now());
+    var pct = Math.max(0, Math.min(100, (left / (SECONDS * 1000)) * 100));
+    var bar = el('timerBar');
+    bar.style.width = pct + '%';
+    bar.style.background = pct > 55
+      ? 'linear-gradient(90deg,#2fe08a,#ffd233)'
+      : (pct > 25 ? 'linear-gradient(90deg,#ffd233,#ff9f43)' : 'linear-gradient(90deg,#ff9f43,#ff5a5a)');
+    var sec = Math.ceil(left / 1000);
+    if(sec !== S.lastSec){
+      S.lastSec = sec;
+      var cn = el('count');
+      cn.textContent = String(sec);
+      cn.classList.toggle('hot', sec <= 3 && sec > 0);
+      if(sec <= 3 && sec > 0) sfx('tick');
+    }
+    if(left <= 0){
+      stopTimer();
+      onTimeUp();
+    }
+  }
+
+  function stopTimer(){
+    if(S.timer){
+      clearInterval(S.timer);
+      S.timer = null;
+    }
+  }
+
+  function onTimeUp(){
+    if(S.answered) return;
+    var c = S.queue[S.idx];
+    S.answered = true;
+    el('count').textContent = '0';
+    el('count').classList.add('off');
+    sfx('time');
+    el('pbar').style.width = (((S.idx + 1) / S.queue.length) * 100) + '%';
+
+    if(S.mode === 'choice'){
+      var btns = el('choiceGrid').querySelectorAll('.choice');
+      for(var i = 0; i < btns.length; i++){
+        if(btns[i].getAttribute('data-i') === c.i) btns[i].classList.add('ok');
+        btns[i].disabled = true;
+      }
+      fail(c);
+      showReveal(c, false);
+      el('nextBtn').hidden = false;
+    }else{
+      showReveal(c, true);
+    }
+  }
+
+  function showReveal(c, judge){
+    var tier = tierOf(c.t);
+    el('rvName').textContent = c.n;
+    el('rvSub').textContent = c.s || '';
+    el('rvTier').textContent = tier.e + ' ' + tier.n;
+    el('rvFact').textContent = c.f;
+    el('reveal').hidden = false;
+    el('revealBtn').hidden = true;
+    el('judge').hidden = !judge;
+    if(!judge) el('nextBtn').hidden = false;
+    if(judge) sfx('reveal');
+  }
+
+  function afterAdvance(){
+    if(!S.inGame) return;
+    if(S.idx >= S.queue.length){ askQuestion(); return; }
+    var m = markAt(S.idx);
+    if(m){ showStage(m); return; }
+    askQuestion();
+  }
+
+  function goNext(delay){
+    if(S.advancing) return;
+    S.advancing = true;
+    S.idx += 1;
+    if(delay){
+      setTimeout(afterAdvance, delay);
+    }else{
+      afterAdvance();
+    }
+  }
+
+  /* ---------------- stage clear ---------------- */
+  function showStage(m){
+    var total = S.queue.length;
+    el('stEmoji').textContent = m.done.e;
+    el('stTitle').textContent = m.done.n + ' ' + m.at + '문제 통과!';
+    el('stSub').textContent = '다음은 ' + m.next.n + '! ' + (m.at + 1) + '번부터 이어서 풀어요.';
+    el('stBadge').textContent = m.next.e + ' ' + m.next.n + ' ' + (m.at + 1) + '~' + total;
+    el('stBar').style.width = ((m.at / total) * 100) + '%';
+    el('stCount').textContent = m.at + ' / ' + total;
+    sfx('stage');
+    show('stage');
+  }
+
+  function continueStage(){
+    if(!S.inGame) return;
+    S.advancing = false;
+    show('game');
+    askQuestion();
+  }
+
+  /* ---------------- finish ---------------- */
+  function finish(){
+    S.inGame = false;
+    stopTimer();
+    var total = S.queue.length || 1;
+    var g = curGenre();
+    var gname = g ? g.name : '';
+    var key = bestKey();
+    var prev = bestOf();
+    var isBest = !S.practice && S.score > prev;
+    if(isBest) ls(key, String(S.score));
+
+    el('rScore').innerHTML = S.score + ' <small>/ ' + total + '</small>';
+    var stars = S.score >= total ? 3 : (S.score >= total * 0.7 ? 2 : (S.score >= total * 0.4 ? 1 : 0));
+    var starStr = '';
+    for(var i = 0; i < 3; i++) starStr += (i < stars ? '⭐' : '☆');
+    el('rStars').textContent = starStr;
+
+    var title, msg;
+    if(S.practice){
+      title = '연습 끝!';
+      msg = S.wrong.length ? '아직 틀린 문제가 ' + S.wrong.length + '개 있어요. 한 번 더!' : '틀린 문제를 모두 맞혔어요!';
+    }else if(S.score >= total){
+      title = '🏆 완전 정복!';
+      msg = gname + ' ' + total + '문제를 모두 맞혔어요! 이안이 최고예요 🎉';
+    }else if(stars === 2){
+      title = '아주 잘했어요!';
+      msg = '조금만 더 하면 ' + gname + ' 완성! 틀린 문제를 다시 풀어 봐요.';
+    }else if(stars === 1){
+      title = '좋아요!';
+      msg = '틀린 문제를 다시 보면 훨씬 잘할 수 있어요!';
+    }else{
+      title = '만만치 않죠?';
+      msg = '괜찮아요. 다시 하면 금방 늘어요!';
+    }
+    el('rTitle').textContent = title;
+    el('rMsg').textContent = msg;
+
+    if(S.practice){
+      el('rBest').textContent = '연습 모드 · 기록은 그대로예요';
+    }else{
+      el('rBest').textContent = isBest
+        ? ('🎉 새 최고 기록! ' + S.score + ' / ' + total)
+        : ('최고 기록 ' + Math.max(prev, S.score) + ' / ' + total);
+    }
+
+    paintWrongBox();
+    sfx('finish');
+    show('result');
+  }
+
+  function paintWrongBox(){
+    var box = el('wrongBox');
+    var list = el('wrongList');
+    el('wrongTitle').textContent = '틀린 문제 ' + S.wrong.length + '개 · 다시 한번!';
+    list.innerHTML = '';
+    if(S.wrong.length){
+      box.hidden = false;
+      for(var k = 0; k < S.wrong.length; k++){
+        var c = S.wrong[k];
+        var row = document.createElement('div');
+        row.className = 'wrong-item';
+        var g = curGenre();
+        var pw = (g && g.pw) || 4, ph = (g && g.ph) || 3;
+        var boxStyle = pw >= ph ? 'width:64px;height:' + Math.round(64 * ph / pw) + 'px'
+                                : 'width:' + Math.round(60 * pw / ph) + 'px;height:60px';
+        var thumb = c.sp
+          ? '<div class="quiz-photo" style="' + boxStyle + ';background-image:url(' + c.sp
+            + ');background-position:' + (c.c * 25) + '% ' + (c.r * 100 / 3) + '%"></div>'
+          : '<svg viewBox="' + c.v + '" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">' + c.a + '</svg>';
+        row.innerHTML = '<div class="mini">' + thumb + '</div>'
+          + '<div><div class="wn">' + c.n + '</div><div class="wc">' + (c.s || '') + '</div></div>';
+        list.appendChild(row);
+      }
+      el('retryBtn').hidden = false;
+    }else{
+      box.hidden = true;
+      el('retryBtn').hidden = true;
+    }
+  }
+
+  function goHome(){
+    stopTimer();
+    S.inGame = false;
+    S.advancing = false;
+    S.practice = false;
+    S.wrong = [];
+    el('zoom').hidden = true;
+    paintHome();
+    show('home');
+  }
+
+  function quitGame(){
+    if(!S.inGame){ goHome(); return; }
+    stopTimer();
+    S.inGame = false;
+    S.advancing = false;
+    S.practice = false;
+    el('zoom').hidden = true;
+    var total = S.queue.length || 1;
+    var done = S.idx + (S.answered ? 1 : 0);
+    if(done > total) done = total;
+    if(done < 0) done = 0;
+    var pct = done ? Math.round(S.score / done * 100) : 0;
+    el('rScore').innerHTML = S.score + ' <small>/ ' + done + '</small>';
+    el('rTitle').textContent = '여기까지!';
+    var stars = pct >= 90 ? 3 : (pct >= 70 ? 2 : (pct >= 40 ? 1 : 0));
+    var starStr = '';
+    for(var i = 0; i < 3; i++) starStr += (i < stars ? '⭐' : '☆');
+    el('rStars').textContent = starStr;
+    el('rMsg').textContent = done
+      ? ('그만두기 전까지 ' + done + '문제 중 ' + S.score + '문제를 맞혔어요. 정답률 ' + pct + '%!')
+      : '아직 푼 문제가 없어요. 다음에 다시 도전해 봐요!';
+    el('rBest').textContent = '그만두기 · 최고 기록은 그대로예요';
+    paintWrongBox();
+    sfx('finish');
+    show('result');
+  }
+
+  function retryWrong(){
+    if(!S.wrong.length) return;
+    S.practice = true;
+    S.queue = shuffle(S.wrong);
+    S.marks = [];
+    S.wrong = [];
+    S.idx = 0;
+    S.score = 0;
+    S.streak = 0;
+    S.inGame = true;
+    show('game');
+    askQuestion();
+  }
+
+  /* ---------------- wiring ---------------- */
+  function bind(){
+    var cards = document.querySelectorAll('.genre-card');
+    for(var i = 0; i < cards.length; i++){
+      cards[i].addEventListener('click', function(ev){
+        var gid = ev.currentTarget.getAttribute('data-genre');
+        if(!gid || !genreById(gid)) return;
+        S.genre = gid;
+        ls('sq_genre', gid);
+        paintHome();
+        sfx('tick');
+      });
+    }
+    var modes = document.querySelectorAll('.mode-card');
+    for(var j = 0; j < modes.length; j++){
+      modes[j].addEventListener('click', function(ev){
+        var m = ev.currentTarget.getAttribute('data-mode');
+        if(!m) return;
+        S.mode = m;
+        ls('sq_mode', m);
+        paintHome();
+        sfx('tick');
+      });
+    }
+
+    el('startBtn').addEventListener('click', function(){ if(!curGenre()) return; sfx('reveal'); beginGame(); });
+    el('contBtn').addEventListener('click', function(){ sfx('reveal'); continueStage(); });
+    el('soundBtn').addEventListener('click', function(){
+      S.sound = !S.sound;
+      ls('sq_sound', S.sound ? '1' : '0');
+      paintSound();
+      if(S.sound) sfx('reveal');
+    });
+
+    el('revealBtn').addEventListener('click', function(){
+      if(S.answered) return;
+      S.answered = true;
+      stopTimer();
+      var c = S.queue[S.idx];
+      el('pbar').style.width = (((S.idx + 1) / S.queue.length) * 100) + '%';
+      el('count').classList.add('off');
+      showReveal(c, true);
+    });
+
+    el('yesBtn').addEventListener('click', function(){
+      if(S.scored) return;
+      S.scored = true;
+      award();
+      el('judge').hidden = true;
+      goNext(420);
+    });
+    el('noBtn').addEventListener('click', function(){
+      if(S.scored) return;
+      S.scored = true;
+      fail(S.queue[S.idx]);
+      el('judge').hidden = true;
+      goNext(420);
+    });
+    el('nextBtn').addEventListener('click', function(){ goNext(0); });
+
+    el('newBtn').addEventListener('click', function(){ beginGame(); });
+    el('flagFrame').addEventListener('click', openZoom);
+    el('zoom').addEventListener('click', closeZoom);
+    el('zoomClose').addEventListener('click', closeZoom);
+    el('retryBtn').addEventListener('click', function(){ retryWrong(); });
+    el('homeBtn').addEventListener('click', function(){ sfx('tick'); goHome(); });
+    el('gameHomeBtn').addEventListener('click', function(){ sfx('tick'); goHome(); });
+    el('stageHomeBtn').addEventListener('click', function(){ sfx('tick'); goHome(); });
+    el('quitBtn').addEventListener('click', function(){ sfx('tick'); quitGame(); });
+    el('stageQuitBtn').addEventListener('click', function(){ sfx('tick'); quitGame(); });
+
+    window.addEventListener('resize', function(){
+      if(!S.inGame) return;
+      var c = S.queue[S.idx];
+      if(!c) return;
+      if(c.sp){ sizePhoto(); return; }
+      var vb = c.v.split(/\s+/);
+      sizeFlag(parseFloat(vb[2]), parseFloat(vb[3]));
+    });
+
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden && S.inGame && S.timer){
+        stopTimer();
+      }
+    });
+  }
+
+  function init(){
+    var s = ls('sq_sound');
+    S.sound = (s === null || s === undefined) ? true : (s !== '0');
+    var m = ls('sq_mode');
+    if(m === 'super' || m === 'choice') S.mode = m;
+    var g = ls('sq_genre');
+    if(g && genreById(g)) S.genre = g;
+    else if(!genreById(S.genre) && GENRES.length) S.genre = GENRES[0].id;
+
+    paintSound();
+    paintHome();
+    bind();
+    if(!GENRES.length){
+      el('bestRow').textContent = '퀴즈 자료를 불러오지 못했어요.';
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
