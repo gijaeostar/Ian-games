@@ -791,9 +791,27 @@
       border-radius: 18px;
       max-width: 420px;
       width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
       padding: 20px;
       text-align: center;
       box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    #modalDesc { white-space: pre-line; }
+    #modalActions { max-height: 48vh; overflow-y: auto; }
+
+    /* 레벨 2: 한 칸에 쌓인 칩 개수 배지 */
+    .stack-badge {
+      position: absolute;
+      bottom: -6px;
+      left: -6px;
+      background: #1f2937;
+      color: #fbbf24;
+      font-size: 10px;
+      font-weight: 900;
+      border-radius: 999px;
+      padding: 1px 5px;
+      border: 1px solid #fbbf24;
     }
   </style>
 </head>
@@ -875,7 +893,7 @@
         <div class="dice-area">
           <div class="dice-cube" id="diceCube" onclick="handleRoll()">🎲</div>
           <div class="deck-info">
-            <div>칩 더미 (총 90개)</div>
+            <div id="deckTotalLabel">칩 더미</div>
             <div class="deck-count-pill" id="deckPill">남은 칩 90개</div>
           </div>
         </div>
@@ -919,7 +937,7 @@
       <div class="panel-card">
         <input type="text" class="search-input" id="dictSearch" placeholder="위인 이름이나 업적을 검색해 보세요 (예: 이순신, 거북선)" oninput="renderDict()" />
         <div class="top-controls" id="dictFilterBtns">
-          <button class="pill-btn active" onclick="setDictEra('all', this)">전체 (74)</button>
+          <button class="pill-btn active" id="dictAllBtn" onclick="setDictEra('all', this)">전체</button>
           <button class="pill-btn" onclick="setDictEra('goc', this)">고대</button>
           <button class="pill-btn" onclick="setDictEra('gor', this)">고려</button>
           <button class="pill-btn" onclick="setDictEra('jos', this)">조선</button>
@@ -1005,7 +1023,7 @@
       { n: 18, name: "서희", era: "gor", role: "scholar", bonus: 0, desc: "말 한마디 외교로 강동 6주를 되찾은 외교관이에요." },
       { n: 19, name: "정중부", era: "gor", role: "general", bonus: 0, desc: "무신정변을 일으켜 무신 정권을 연 장군이에요." },
       { n: 20, name: "최무선", era: "gor", role: "scholar", bonus: 0, desc: "화약과 화포를 만들어 왜구를 물리친 발명가예요." },
-      { n: 21, name: "죽림칠현", era: "gor", role: "artist", bonus: 0, desc: "무신 정권 시절 대나무 숲에서 시와 술을 나누던 선비들이에요." },
+      { n: 21, name: "죽림칠현", era: "gor", role: "scholar", bonus: 0, desc: "무신 정권 시절 대나무 숲에서 시와 술을 나누던 선비들이에요." },
       { n: 28, name: "김부식", era: "gor", role: "scholar", bonus: 0, desc: "우리나라에서 가장 오래된 역사책 <삼국사기>를 썼어요." },
       { n: 29, name: "지눌국사", era: "gor", role: "religion", bonus: 0, desc: "수선사를 중심으로 불교 개혁을 이끈 고려 스님이에요." },
       { n: 30, name: "의천", era: "gor", role: "religion", bonus: 0, desc: "천태종을 열고 교종과 선종을 통합하려 한 왕자 스님이에요." },
@@ -1079,14 +1097,47 @@
     // ==========================================
     // 2. 부루오 보드게임 상태
     // ==========================================
+    // 레벨 1 보드: { goc: [칩|null × 4], ... }  → 시대 줄 = 칸 배열
+    // 레벨 2 보드: { "goc_king": [칩, ...], ... } → 칸 = 쌓는 칩 배열
+    //   (룰북 레벨2 "해당 칸에 이미 칩이 있다면 그 위에 쌓아놓습니다" 반영)
     let G = {
       level: 1, mode: "ai", turn: 1,
       deck: [], discard: [], diceBag: [],
       p1Score: 0, p2Score: 0,
       p1Board: {}, p2Board: {},
       drawn: [], selectedIdx: null, stealLeft: 0,
-      diceVal: null, isRolling: false, gameOver: false
+      diceVal: null, isRolling: false, gameOver: false,
+      gen: 0, lastPlacedAt: 0, scoreNote: ""
     };
+
+    let _spinTimer = null;
+    const _timers = new Set();
+
+    // 새 판·레벨 변경 때 예약된 AI/주사위 타이머가 뒤늦게 끼어들지 않도록 세대(gen)로 거른다.
+    function later(fn, ms) {
+      const g = G.gen;
+      const id = setTimeout(() => {
+        _timers.delete(id);
+        if (g !== G.gen) return;
+        fn();
+      }, ms);
+      _timers.add(id);
+      return id;
+    }
+
+    function clearTimers() {
+      _timers.forEach(id => clearTimeout(id));
+      _timers.clear();
+      if (_spinTimer) { clearInterval(_spinTimer); _spinTimer = null; }
+    }
+
+    function playerName(num) {
+      if (num === 1) return "이안이";
+      return G.mode === "ai" ? "블루 망고" : "아빠";
+    }
+
+    function currentBoard() { return G.turn === 1 ? G.p1Board : G.p2Board; }
+    function oppositeBoard() { return G.turn === 1 ? G.p2Board : G.p1Board; }
 
     function createEmptyL1Board() {
       return {
@@ -1102,6 +1153,23 @@
         G.diceBag = [1, 2, 3, 4, 4, 5, 5, 6, 6].sort(() => Math.random() - 0.5);
       }
       return G.diceBag.pop();
+    }
+
+    function shuffleInPlace(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+
+    // 룰북: "더미에 버리고" → 칩을 게임에서 빼는 것이 아니라 인물 칩 더미(뽑기 더미)로 되돌린다.
+    function returnToPile(chips) {
+      const list = (chips || []).filter(Boolean);
+      if (list.length === 0) return 0;
+      list.forEach(c => G.deck.push(c));
+      shuffleInPlace(G.deck);
+      return list.length;
     }
 
     function setLevel(lvl) {
@@ -1127,6 +1195,8 @@
     }
 
     function startNewGame() {
+      G.gen++;
+      clearTimers();
       G.deck = createFreshDeck();
       G.discard = [];
       G.diceBag = [];
@@ -1141,6 +1211,10 @@
       G.diceVal = null;
       G.isRolling = false;
       G.gameOver = false;
+      G.lastPlacedAt = 0;
+      G.scoreNote = "";
+      const dice = document.getElementById("diceCube");
+      if (dice) { dice.classList.remove("rolling"); dice.textContent = "🎲"; }
       closeModal();
       setMsg("주사위를 굴려 칩 더미에서 칩을 뽑아 보세요!", "info");
       updateUI();
@@ -1159,6 +1233,7 @@
     }
 
     function runDiceRoll() {
+      if (G.gameOver || G.isRolling) return;
       G.isRolling = true;
       const dice = document.getElementById("diceCube");
       dice.classList.remove("rolling");
@@ -1167,12 +1242,13 @@
       document.getElementById("rollActionBtn").disabled = true;
 
       const faces = ["", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"];
-      const spinTimer = setInterval(() => {
+      if (_spinTimer) clearInterval(_spinTimer);
+      _spinTimer = setInterval(() => {
         dice.textContent = faces[Math.floor(Math.random() * 6) + 1];
       }, 90);
 
-      setTimeout(() => {
-        clearInterval(spinTimer);
+      later(() => {
+        if (_spinTimer) { clearInterval(_spinTimer); _spinTimer = null; }
         dice.classList.remove("rolling");
         G.isRolling = false;
         G.diceVal = rollBalancedDice();
@@ -1183,67 +1259,161 @@
 
         G.drawn = G.deck.splice(0, drawCount);
         G.selectedIdx = 0;
+        G.stealLeft = 0;
+        G.scoreNote = "";
 
         setMsg(`주사위 ${G.diceVal}! 칩 ${G.drawn.length}개를 뽑았어요. 보드판 빈 칸에 놓으세요!`, "warn");
-        checkBombChip();
+        const bomb = applyBombChip();
         updateUI();
-
-        if (G.mode === "ai" && G.turn === 2 && !G.gameOver) {
-          setTimeout(aiAutoPlay, 1000);
+        if (bomb) {
+          const parts = [];
+          parts.push(bomb.returned > 0
+            ? `인물 칩 ${bomb.returned}개를 인물 칩 더미로 되돌렸어요.`
+            : "반납할 인물 칩이 없었어요.");
+          if (bomb.keptSpecial > 0) parts.push(`🛡️ 보드판의 특수 칩 ${bomb.keptSpecial}개는 그대로 남았어요!`);
+          if (bomb.keptDrawn > 0) parts.push(`뽑은 특수 칩 ${bomb.keptDrawn}개는 버리지 않고 이어서 사용해요.`);
+          openModal("💣 이완용 칩!", `${bomb.pName}가 이완용 칩을 뽑았습니다!\n${parts.join("\n")}`, [
+            { text: "확인", fn: () => { closeModal(); afterBombModal(); } }
+          ]);
+        } else {
+          afterDrawDone();
         }
       }, 650);
     }
 
+    // 룰북(이완용): 즉시 자신의 모든 인물 칩(게임판에 배치한 인물 칩 + 방금 뽑은 인물 칩)을 더미에 버리고,
+    // 이완용 칩은 게임에서 제거. 단, 스페셜 칩은 버리지 않는다.
+    // 이완용 칩과 스페셜 칩을 함께 뽑았다면 이완용 칩을 먼저 처리하고 스페셜 칩을 사용한다.
+    function applyBombChip() {
+      const bombIdx = G.drawn.findIndex(c => c && c.isSpecial && c.type === "bomb");
+      if (bombIdx === -1) return null;
+      G.drawn.splice(bombIdx, 1); // 이완용 칩은 게임에서 제거
+      const pName = playerName(G.turn);
+      const myB = currentBoard();
+      const returned = [];
+      let keptSpecial = 0;
+
+      if (G.level === 1) {
+        Object.keys(myB).forEach(k => {
+          myB[k] = myB[k].map(c => {
+            if (!c) return null;
+            if (c.isSpecial) { keptSpecial++; return c; }   // 스페셜 칩(부루오)은 유지 — 자기 자신만 방어
+            returned.push(c); return null;
+          });
+        });
+      } else {
+        Object.keys(myB).forEach(k => {
+          const stack = myB[k] || [];
+          const kept = [];
+          stack.forEach(c => { if (c.isSpecial) kept.push(c); else returned.push(c); });
+          keptSpecial += kept.length;
+          if (kept.length) myB[k] = kept; else delete myB[k];
+        });
+      }
+
+      // 방금 뽑은 인물 칩도 함께 더미로. 특수 칩은 남겨서 이어서 사용.
+      const drawnHeroes = G.drawn.filter(c => !c.isSpecial);
+      G.drawn = G.drawn.filter(c => c.isSpecial);
+      drawnHeroes.forEach(c => returned.push(c));
+      const keptDrawn = G.drawn.length;
+      G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+      G.stealLeft = 0;
+      returnToPile(returned);
+
+      return { pName, returned: returned.length, keptSpecial, keptDrawn };
+    }
+
+    // 이완용 모달을 닫은 뒤: 남은 스페셜 칩이 있으면 이어서 사용, 없으면 차례 종료.
+    function afterBombModal() {
+      if (G.gameOver) return;
+      if (G.drawn.length === 0) {
+        afterChipPlaced();
+      } else if (G.mode === "ai" && G.turn === 2) {
+        later(aiAutoPlay, 900);
+      } else {
+        updateUI();
+      }
+    }
+
+    function afterDrawDone() {
+      if (G.gameOver) return;
+      if (G.mode === "ai" && G.turn === 2) {
+        if (G.drawn.length === 0) { afterChipPlaced(); return; }
+        later(aiAutoPlay, 1000);
+      }
+    }
+
+    // 레벨 1: 부루오 칩이 놓인 시대 줄은 다른 스페셜 칩(다 버려·내 놔)의 공격을 모두 막아낸다.
+    // 레벨 2: 조커로 놓은 부루오 칩은 "자신만 방어"하므로 시대 줄을 보호하지 않는다.
+    //         대신 레벨 2에서는 스페셜 칩 자체가 공격(다 버려·내 놔) 대상에서 빠진다.
     function isEraProtectedByBuru(boardData, eraId) {
       if (G.level === 1) {
         return (boardData[eraId] || []).some(c => c && c.isSpecial && c.type === "buru");
       }
-      return Object.keys(boardData).some(k => k.startsWith(eraId + "_") && boardData[k] && boardData[k].isSpecial && boardData[k].type === "buru");
+      return false;
     }
 
     function countEraChips(boardData, eraId) {
       if (G.level === 1) return (boardData[eraId] || []).filter(Boolean).length;
-      return Object.keys(boardData).filter(k => k.startsWith(eraId + "_") && boardData[k]).length;
+      let n = 0;
+      Object.keys(boardData).forEach(k => {
+        if (k.startsWith(eraId + "_")) n += (boardData[k] || []).length;
+      });
+      return n;
     }
 
-    function checkBombChip() {
-      const bombIdx = G.drawn.findIndex(c => c.isSpecial && c.type === "bomb");
-      if (bombIdx !== -1) {
-        G.drawn.splice(bombIdx, 1);
-        const pName = G.turn === 1 ? "이안이" : (G.mode === "ai" ? "블루 망고" : "아빠");
-        const myB = G.turn === 1 ? G.p1Board : G.p2Board;
-        let savedBuru = 0;
-        if (G.level === 1) {
-          Object.keys(myB).forEach(k => {
-            myB[k] = myB[k].map(c => {
-              if (c && c.isSpecial && c.type === "buru") { savedBuru++; return c; }
-              return null;
-            });
-          });
-        } else {
-          Object.keys(myB).forEach(k => {
-            if (myB[k] && myB[k].isSpecial && myB[k].type === "buru") savedBuru++;
-            else delete myB[k];
-          });
-        }
-        const buruNote = savedBuru > 0 ? `\n(🛡️ 보드판의 부루오 칩 ${savedBuru}개는 스스로를 방어해 남았어요!)` : "";
-        openModal("💣 이완용 칩 폭탄 발생!", `${pName}가 이완용 칩을 뽑았습니다! 보드판 인물 칩을 모두 반납합니다 ㅠㅠ${buruNote}`, [
-          { text: "확인", fn: closeModal }
-        ]);
-      }
+    // 다 버려로 실제로 더미에 돌아가는 인물 칩(스페셜 칩 제외) 개수
+    function countEraHeroChips(boardData, eraId) {
+      if (G.level === 1) return (boardData[eraId] || []).filter(c => c && !c.isSpecial).length;
+      let n = 0;
+      Object.keys(boardData).forEach(k => {
+        if (k.startsWith(eraId + "_")) n += (boardData[k] || []).filter(c => c && !c.isSpecial).length;
+      });
+      return n;
+    }
+
+    function countBoardChips(b) {
+      if (!b) return 0;
+      if (G.level === 1) return Object.values(b).reduce((a, c) => a + (c ? c.filter(Boolean).length : 0), 0);
+      return Object.values(b).reduce((a, st) => a + (st ? st.length : 0), 0);
+    }
+
+    function removeDrawnChip() {
+      if (G.selectedIdx === null || G.selectedIdx < 0 || G.selectedIdx >= G.drawn.length) return;
+      G.drawn.splice(G.selectedIdx, 1);
+      G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+      G.stealLeft = 0;
+    }
+
+    function finishChipUse() {
+      removeDrawnChip();
+      afterChipPlaced();
     }
 
     function selectDrawnChip(idx) {
       if (G.gameOver || G.drawn.length === 0) return;
+      if (idx < 0 || idx >= G.drawn.length) return;
+      if (G.mode === "ai" && G.turn === 2) return;
+      if (G.selectedIdx !== idx) G.stealLeft = 0;   // 같은 내놔 칩을 다시 눌러도 뺏기 횟수는 유지
       G.selectedIdx = idx;
-      G.stealLeft = 0;
       const chip = G.drawn[idx];
+      // 레벨 2: 인물 빙고판에 그 시대·분류 칸이 없는 위인 칩은 놓을 수 없으므로 더미로 돌려보낸다(턴 잠김 방지).
+      if (G.level === 2 && chip && !chip.isSpecial && !L2_ACTIVE_CELLS[`${chip.era}_${chip.role}`]) {
+        const [back] = G.drawn.splice(idx, 1);
+        returnToPile([back]);
+        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
+        G.stealLeft = 0;
+        setMsg(`'${chip.name}' 위인은 인물 빙고판에 놓을 칸이 없어 칩 더미로 돌려보냈어요.`, "warn");
+        updateUI();
+        if (G.drawn.length === 0) afterChipPlaced();
+        return;
+      }
       updateUI();
       if (chip && chip.isSpecial) {
         if (chip.type === "buru") {
-          setMsg("🛡️ 부루오 조커! 내 보드판의 원하는 빈 칸 어디든 끌어다 놓으세요!", "good");
+          setMsg("🛡️ 부루오 조커! 내 보드판의 원하는 빈 칸 어디든 놓으세요!", "good");
         } else if (chip.type === "trash") {
-          setMsg("💥 다버려! 버리게 할 상대 시대를 선택하세요!", "warn");
+          setMsg("💥 다버려! 상대의 어느 시대를 다 버리게 할까요?", "warn");
           openTrashModal();
         } else if (chip.type === "steal") {
           setMsg("🫳 내놔! 상대 칩을 최대 2개까지 골라 뺏어오세요!", "good");
@@ -1253,25 +1423,31 @@
     }
 
     function openTrashModal() {
-      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
-      const finishTrash = () => {
-        G.drawn.splice(G.selectedIdx, 1);
-        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
-        afterChipPlaced();
-      };
+      if (G.gameOver || G.drawn.length === 0 || G.selectedIdx === null) return;
+      const chip = G.drawn[G.selectedIdx];
+      if (!chip || !chip.isSpecial || chip.type !== "trash") return;
+      const oppBoard = oppositeBoard();
+      const anyAttackable = Object.values(ERAS).some(e => !isEraProtectedByBuru(oppBoard, e.id));
       const actions = Object.values(ERAS).map(e => {
-        const cnt = countEraChips(oppBoard, e.id);
+        const cnt = countEraHeroChips(oppBoard, e.id);
         const prot = isEraProtectedByBuru(oppBoard, e.id);
         if (prot) {
           return { text: `🛡️ ${e.name} (부루오 방어 중)`, fn: () => { setMsg(`🛡️ [${e.name}] 줄은 부루오 칩이 방어하고 있어요!`, "warn"); } };
         }
         return {
           text: `${e.name} 다 버려! (${cnt}개)`,
-          fn: () => executeTrash(e.id, finishTrash)
+          fn: () => { executeTrash(e.id, finishChipUse); }
         };
       });
-      actions.push({ text: "닫기 (직접 보드 누르기)", fn: closeModal });
-      openModal("💥 다버려! 공격", "상대방의 어느 시대 칩을 모두 버리게 할까요?", actions);
+      if (!anyAttackable) {
+        actions.push({ text: "공격할 줄이 없어요 · 칩 사용하기", fn: () => {
+          closeModal();
+          setMsg("🛡️ 상대의 모든 시대 줄이 부루오 칩으로 방어 중이라 다버려!를 쓸 수 없었어요.", "warn");
+          finishChipUse();
+        }});
+      }
+      actions.push({ text: "닫기 (보드에서 직접 고르기)", fn: closeModal });
+      openModal("💥 다버려! 공격", "상대방의 어느 시대 인물 칩을 전부 인물 칩 더미로 되돌릴까요?\n(부루오 칩이 놓인 시대 줄은 공격할 수 없어요)", actions);
     }
 
     function getStealableTargets(oppBoard) {
@@ -1285,103 +1461,96 @@
         });
       } else {
         Object.keys(oppBoard).forEach(k => {
+          if (!L2_ACTIVE_CELLS[k]) return;
           const eraId = k.split("_")[0];
-          if (isEraProtectedByBuru(oppBoard, eraId)) return;
-          const c = oppBoard[k];
-          if (c && !c.isSpecial) list.push({ label: `[${ERAS[eraId].name}] ${c.name}${c.bonus ? ` (+${c.bonus})` : ""}`, key: k });
+          (oppBoard[k] || []).forEach((c, i) => {
+            if (c && !c.isSpecial) list.push({ label: `[${ERAS[eraId].name}] ${c.name}${c.bonus ? ` (+${c.bonus})` : ""}`, key: k, stackIdx: i });
+          });
         });
       }
       return list;
     }
 
     function openStealModal() {
-      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
+      if (G.gameOver || G.drawn.length === 0 || G.selectedIdx === null) return;
+      const chip = G.drawn[G.selectedIdx];
+      if (!chip || !chip.isSpecial || chip.type !== "steal") return;
+      const oppBoard = oppositeBoard();
       const targets = getStealableTargets(oppBoard);
       if (targets.length === 0) {
-        openModal("🫳 내놔! 공격", "상대방 보드판에 뺏어올 수 있는 칩이 없어요! (부루오 방어 중이거나 빈 보드)", [
+        openModal("🫳 내놔! 공격", "상대방 보드판에 뺏어올 수 있는 인물 칩이 없어요!\n(부루오 방어 중이거나, 인물 칩이 없거나, 스페셜 칩뿐일 때)", [
           { text: "칩 사용하기", fn: () => {
             closeModal();
-            G.drawn.splice(G.selectedIdx, 1);
-            G.selectedIdx = G.drawn.length > 0 ? 0 : null;
-            setMsg("뺏어올 수 있는 칩이 없어 내놔 칩을 사용했어요.", "warn");
-            afterChipPlaced();
+            setMsg("뺏어올 인물 칩이 없어 내놔 칩을 사용했어요.", "warn");
+            finishChipUse();
           }}
         ]);
         return;
       }
       const leftTxt = G.stealLeft > 0 ? G.stealLeft : 2;
-      const actions = targets.slice(0, 8).map(t => ({
+      const actions = targets.map(t => ({
         text: `🫳 ${t.label}`,
         fn: () => {
           closeModal();
           if (G.level === 1) stealOpponentChip(t.eraId, t.idx, true);
-          else stealOpponentChip(t.key, null, true);
+          else stealOpponentChip(t.key, t.stackIdx, true);
         }
       }));
       actions.push({ text: "닫기 (보드에서 직접 고르기)", fn: closeModal });
-      openModal(`🫳 내놔! (${leftTxt}개 더 선택 가능)`, "뺏어올 상대방 칩을 먼저 선택하세요!", actions);
+      openModal(`🫳 내놔! (${leftTxt}개 더 선택 가능)`, "뺏어올 상대방의 인물 칩을 고르세요!\n(스페셜 칩은 뺏어 올 수 없어요)", actions);
     }
 
     function clickBoardSlot(arg1, arg2, ownerNum, slotIdx) {
       if (G.gameOver || G.drawn.length === 0 || G.selectedIdx === null) return;
       if (G.mode === "ai" && G.turn === 2) return;
-
       const chip = G.drawn[G.selectedIdx];
+      if (!chip) return;
       const targetOwner = ownerNum || G.turn;
 
       // 상대 보드판을 누른 경우: 공격 스페셜 칩 처리
       if (targetOwner !== G.turn) {
         if (chip.isSpecial && chip.type === "trash") {
-          executeTrash(arg1, () => {
-            G.drawn.splice(G.selectedIdx, 1);
-            G.selectedIdx = G.drawn.length > 0 ? 0 : null;
-            afterChipPlaced();
-          });
+          executeTrash(arg1, finishChipUse);
           return;
         }
         if (chip.isSpecial && chip.type === "steal") {
-          setMsg("🫳 상대방 빙고판에서 뺏어올 '놓여 있는 칩'을 눌러 주세요!", "warn");
+          setMsg("🫳 상대방 빙고판에서 뺏어올 '놓여 있는 인물 칩'을 눌러 주세요!", "warn");
           return;
         }
         setMsg("내 빙고판(파란/노란 테두리)의 빈 칸에 놓아야 해요!", "bad");
         return;
       }
 
-      const myBoard = G.turn === 1 ? G.p1Board : G.p2Board;
-      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
+      const myBoard = currentBoard();
 
-      if (chip.isSpecial && chip.type === "trash") {
-        openTrashModal();
-        return;
-      }
+      if (chip.isSpecial && chip.type === "trash") { openTrashModal(); return; }
+      if (chip.isSpecial && chip.type === "steal") { openStealModal(); return; }
+      if (chip.isSpecial && chip.type !== "buru") return;
 
-      if (chip.isSpecial && chip.type === "steal") {
-        openStealModal();
-        return;
-      }
+      // 빠른 연속 탭(더블탭·드롭 후 합성 클릭)으로 다음 칩이 실수로 놓이지 않게 짧은 잠금
+      const now = Date.now();
+      if (now - G.lastPlacedAt < 220) return;
 
       if (G.level === 1) {
         const eraId = arg1;
+        if (!ERAS[eraId] || !Array.isArray(myBoard[eraId])) return;
         if (!chip.isSpecial && chip.era !== eraId) {
           setMsg(`아쉬워요! '${chip.name}' 위인은 [${ERAS[chip.era].name}] 시대예요.`, "bad");
           return;
         }
         const slots = myBoard[eraId];
-        let targetSlot = (typeof slotIdx === "number" && !Number.isNaN(slotIdx)) ? slotIdx : slots.findIndex(x => !x);
-        if (targetSlot < 0 || targetSlot >= ERAS[eraId].target1 || slots[targetSlot]) {
-          targetSlot = slots.findIndex(x => !x);
-        }
+        let targetSlot = (typeof slotIdx === "number" && !Number.isNaN(slotIdx)) ? slotIdx : -1;
+        if (targetSlot < 0 || targetSlot >= slots.length || slots[targetSlot]) targetSlot = slots.findIndex(x => !x);
         if (targetSlot === -1) {
           setMsg(`이미 [${ERAS[eraId].name}] 줄이 가득 찼어요!`, "warn");
           return;
         }
         slots[targetSlot] = chip;
-        G.drawn.splice(G.selectedIdx, 1);
-        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
-        if (chip.isSpecial && chip.type === "buru") {
-          setMsg(`🛡️ 부루오 조커 칩을 [${ERAS[eraId].name}] 칸에 놓았어요!`, "good");
-        }
-        checkLevel1Score(eraId);
+        G.lastPlacedAt = now;
+        G.scoreNote = "";
+        removeDrawnChip();
+        const earned = checkLevel1Score(eraId);
+        if (earned === 0 && chip.isSpecial) setMsg(`🛡️ 부루오 조커 칩을 [${ERAS[eraId].name}] 줄에 놓았어요!`, "good");
         afterChipPlaced();
       } else {
         const eraId = arg1, roleId = arg2, cellKey = `${eraId}_${roleId}`;
@@ -1390,14 +1559,13 @@
           setMsg(`아쉬워요! '${chip.name}' 위인은 [${ERAS[chip.era].name} · ${ROLES[chip.role].name}] 칸이에요.`, "bad");
           return;
         }
-        if (myBoard[cellKey]) { setMsg("이미 칩이 놓인 칸이에요!", "warn"); return; }
-        myBoard[cellKey] = chip;
-        G.drawn.splice(G.selectedIdx, 1);
-        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
-        if (chip.isSpecial && chip.type === "buru") {
-          setMsg(`🛡️ 부루오 조커 칩을 [${ERAS[eraId].name} · ${ROLES[roleId].name}] 칸에 놓았어요!`, "good");
-        }
-        checkLevel2Score(eraId);
+        if (!myBoard[cellKey]) myBoard[cellKey] = [];
+        myBoard[cellKey].push(chip);   // 룰북: 그 칸에 이미 칩이 있으면 그 위에 쌓아놓는다
+        G.lastPlacedAt = now;
+        G.scoreNote = "";
+        removeDrawnChip();
+        const earned = checkLevel2Score(eraId);
+        if (earned === 0 && chip.isSpecial) setMsg(`🛡️ 부루오 조커 칩을 [${ERAS[eraId].name} · ${ROLES[roleId].name}] 칸에 놓았어요!`, "good");
         afterChipPlaced();
       }
     }
@@ -1408,51 +1576,66 @@
       const chip = G.drawn[G.selectedIdx];
       if (!chip || !chip.isSpecial || chip.type !== "steal") return;
 
-      const myBoard = G.turn === 1 ? G.p1Board : G.p2Board;
-      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
-      const targetEra = G.level === 1 ? arg1 : arg1.split("_")[0];
-
-      if (isEraProtectedByBuru(oppBoard, targetEra)) {
-        setMsg(`🛡️ [${ERAS[targetEra].name}] 줄은 부루오 칩이 방어하고 있어서 뺏을 수 없어요!`, "warn");
-        return;
-      }
-
+      const myBoard = currentBoard();
+      const oppBoard = oppositeBoard();
       let stolen = null;
+      let targetEra = null;
+      let targetKey = null;
+
       if (G.level === 1) {
         const eraId = arg1, idx = arg2;
-        if (!oppBoard[eraId] || !oppBoard[eraId][idx]) return;
-        if (oppBoard[eraId][idx].isSpecial) { setMsg("스페셜 칩은 뺏어올 수 없어요!", "warn"); return; }
-        stolen = oppBoard[eraId][idx];
-        oppBoard[eraId][idx] = null;
-        const emptySlot = myBoard[eraId].findIndex(x => !x);
-        if (emptySlot !== -1) {
-          myBoard[eraId][emptySlot] = stolen;
-          checkLevel1Score(eraId);
+        if (!ERAS[eraId]) return;
+        if (isEraProtectedByBuru(oppBoard, eraId)) {
+          setMsg(`🛡️ [${ERAS[eraId].name}] 줄은 부루오 칩이 방어하고 있어서 뺏을 수 없어요!`, "warn");
+          return;
         }
+        const row = oppBoard[eraId] || [];
+        const c = row[idx];
+        if (!c) return;
+        if (c.isSpecial) { setMsg("스페셜 칩은 뺏어올 수 없어요!", "warn"); return; }
+        stolen = c;
+        row[idx] = null;
+        targetEra = eraId;
+        const emptySlot = myBoard[eraId].findIndex(x => !x);
+        if (emptySlot !== -1) myBoard[eraId][emptySlot] = stolen;
+        else returnToPile([stolen]);
       } else {
         const key = arg1;
-        if (!oppBoard[key]) return;
-        if (oppBoard[key].isSpecial) { setMsg("스페셜 칩은 뺏어올 수 없어요!", "warn"); return; }
-        stolen = oppBoard[key];
-        delete oppBoard[key];
-        if (!myBoard[key]) {
-          myBoard[key] = stolen;
-          checkLevel2Score(key.split("_")[0]);
+        if (!L2_ACTIVE_CELLS[key]) return;
+        targetKey = key;
+        targetEra = key.split("_")[0];
+        const stack = oppBoard[key] || [];
+        let sIdx = (typeof arg2 === "number" && !Number.isNaN(arg2)) ? arg2 : -1;
+        if (sIdx < 0 || sIdx >= stack.length || (stack[sIdx] && stack[sIdx].isSpecial)) {
+          sIdx = -1;
+          for (let i = stack.length - 1; i >= 0; i--) { if (stack[i] && !stack[i].isSpecial) { sIdx = i; break; } }
         }
+        if (sIdx === -1) { setMsg("이 칸에는 뺏어올 인물 칩이 없어요! (스페셜 칩은 뺏을 수 없어요)", "warn"); return; }
+        stolen = stack[sIdx];
+        stack.splice(sIdx, 1);
+        if (stack.length === 0) delete oppBoard[key];
+        if (!myBoard[key]) myBoard[key] = [];
+        myBoard[key].push(stolen);
       }
 
       if (G.stealLeft === 0) G.stealLeft = 2;
       G.stealLeft--;
 
+      let earned = 0;
+      G.scoreNote = "";
+      if (G.level === 1) earned = checkLevel1Score(targetEra);
+      else earned = checkLevel2Score(targetEra);
+
       const remainingTargets = getStealableTargets(oppBoard);
       if (G.stealLeft <= 0 || remainingTargets.length === 0) {
         G.stealLeft = 0;
-        G.drawn.splice(G.selectedIdx, 1);
-        G.selectedIdx = G.drawn.length > 0 ? 0 : null;
-        setMsg(`🫳 '${stolen.name}' 칩을 뺏어왔어요!`, "good");
+        removeDrawnChip();
+        const tail = earned > 0 ? ` 🎉 [${ERAS[targetEra].name}] 완성! +${earned}점` : "";
+        setMsg(`🫳 '${stolen.name}' 칩을 뺏어왔어요!${tail}`, "good");
         afterChipPlaced();
       } else {
-        setMsg(`🫳 '${stolen.name}' 뺏기 성공! 1개 더 뺏어오세요!`, "good");
+        const tail = earned > 0 ? ` 🎉 [${ERAS[targetEra].name}] 완성! +${earned}점` : "";
+        setMsg(`🫳 '${stolen.name}' 뺏기 성공! 1개 더 뺏어오세요!${tail}`, "good");
         updateUI();
         if (reopenIfMore) openStealModal();
       }
@@ -1460,92 +1643,133 @@
 
     function afterChipPlaced() {
       G.stealLeft = 0;
+      if (G.gameOver) return;
+      const note = G.scoreNote || "";
+      G.scoreNote = "";
       if (G.drawn.length === 0) {
         G.turn = G.turn === 1 ? 2 : 1;
         G.diceVal = null;
-        const nextP = G.turn === 1 ? "이안이" : (G.mode === "ai" ? "블루 망고" : "아빠");
-        setMsg(`${nextP} 차례예요! 주사위를 굴려 주세요.`, "info");
+        G.selectedIdx = null;
+        setMsg(`${note ? note + " · " : ""}${playerName(G.turn)} 차례예요! 주사위를 굴려 주세요.`, note ? "good" : "info");
         updateUI();
         if (G.deck.length === 0) { endGame(); return; }
-        if (G.mode === "ai" && G.turn === 2) setTimeout(runDiceRoll, 1100);
+        if (G.mode === "ai" && G.turn === 2) later(runDiceRoll, 1100);
       } else {
+        if (G.selectedIdx === null) G.selectedIdx = 0;
         updateUI();
       }
     }
 
+    // 룰북(다 버려): 원하는 시대를 외치면 나머지 사람들은 그 시대 칩을 전부 인물 칩 더미에 버려야 한다.
+    // 레벨 1: 부루오가 놓인 시대 줄은 공격 불가. 레벨 2: 스페셜 칩은 공격할 수 없다(부루오 칩은 남는다).
     function executeTrash(eraId, onDone) {
-      const oppBoard = G.turn === 1 ? G.p2Board : G.p1Board;
+      if (!ERAS[eraId]) return false;
+      const oppBoard = oppositeBoard();
       if (isEraProtectedByBuru(oppBoard, eraId)) {
         closeModal();
         setMsg(`🛡️ 상대방의 [${ERAS[eraId].name}] 줄에 부루오 칩이 있어 방어되었어요!`, "warn");
-        return;
+        return false;
       }
-      if (G.level === 1) oppBoard[eraId] = Array(ERAS[eraId].target1).fill(null);
-      else Object.keys(oppBoard).forEach(k => { if (k.startsWith(eraId + "_")) delete oppBoard[k]; });
+      const returned = [];
+      if (G.level === 1) {
+        oppBoard[eraId] = (oppBoard[eraId] || []).map(c => {
+          if (!c) return null;
+          if (c.isSpecial) return c;       // 스페셜 칩은 버리지 않는다
+          returned.push(c); return null;
+        });
+      } else {
+        Object.keys(oppBoard).forEach(k => {
+          if (!k.startsWith(eraId + "_")) return;
+          const kept = [];
+          (oppBoard[k] || []).forEach(c => { if (c.isSpecial) kept.push(c); else returned.push(c); });
+          if (kept.length) oppBoard[k] = kept; else delete oppBoard[k];
+        });
+      }
+      returnToPile(returned);
       closeModal();
-      setMsg(`💥 상대방의 [${ERAS[eraId].name}] 칩을 모두 버렸습니다!`, "bad");
-      onDone();
+      setMsg(`💥 상대의 [${ERAS[eraId].name}] 다 버려! 인물 칩 ${returned.length}개를 인물 칩 더미로 되돌렸어요.`, "bad");
+      if (onDone) onDone(returned.length);
+      return true;
     }
 
     function checkLevel1Score(eraId) {
-      const myBoard = G.turn === 1 ? G.p1Board : G.p2Board;
-      if (myBoard[eraId].filter(Boolean).length >= ERAS[eraId].target1) {
-        let earned = ERAS[eraId].score1;
-        myBoard[eraId].forEach(c => { if (c) earned += (c.bonus || 0); });
-        if (G.turn === 1) G.p1Score += earned; else G.p2Score += earned;
-        myBoard[eraId] = Array(ERAS[eraId].target1).fill(null);
-        const pName = G.turn === 1 ? "이안이" : (G.mode === "ai" ? "블루 망고" : "아빠");
-        setMsg(`🎉 ${pName}가 [${ERAS[eraId].name}] 줄 완성! +${earned}점 획득하고 칸을 비웠어요!`, "good");
-      }
+      const myBoard = currentBoard();
+      const row = myBoard[eraId] || [];
+      if (row.filter(Boolean).length < ERAS[eraId].target1) return 0;
+      let earned = ERAS[eraId].score1;
+      row.forEach(c => { if (c) earned += (c.bonus || 0); });
+      if (G.turn === 1) G.p1Score += earned; else G.p2Score += earned;
+      myBoard[eraId] = Array(ERAS[eraId].target1).fill(null);
+      const note = `🎉 ${playerName(G.turn)} [${ERAS[eraId].name}] 완성! +${earned}점`;
+      G.scoreNote = note;
+      setMsg(note, "good");
+      return earned;
     }
 
     function checkLevel2Score(eraId) {
-      const myBoard = G.turn === 1 ? G.p1Board : G.p2Board;
-      const eraActive = Object.keys(L2_ACTIVE_CELLS).filter(k => k.startsWith(eraId));
-      if (eraActive.every(k => myBoard[k])) {
-        let earned = ERAS[eraId].score2;
-        eraActive.forEach(k => { earned += (myBoard[k]?.bonus || 0); delete myBoard[k]; });
-        if (G.turn === 1) G.p1Score += earned; else G.p2Score += earned;
-        const pName = G.turn === 1 ? "이안이" : (G.mode === "ai" ? "블루 망고" : "아빠");
-        setMsg(`🎉 ${pName}가 [${ERAS[eraId].name}] 시대 빙고 완성! +${earned}점 획득하고 칸을 비웠어요!`, "good");
-      }
+      const myBoard = currentBoard();
+      const eraCells = Object.keys(L2_ACTIVE_CELLS).filter(k => k.startsWith(eraId + "_"));
+      if (!eraCells.every(k => (myBoard[k] || []).length > 0)) return 0;
+      let earned = ERAS[eraId].score2;
+      eraCells.forEach(k => {
+        (myBoard[k] || []).forEach(c => { earned += (c.bonus || 0); });
+        delete myBoard[k];
+      });
+      if (G.turn === 1) G.p1Score += earned; else G.p2Score += earned;
+      const note = `🎉 ${playerName(G.turn)} [${ERAS[eraId].name}] 시대 빙고 완성! +${earned}점`;
+      G.scoreNote = note;
+      setMsg(note, "good");
+      return earned;
     }
 
     function endGame() {
+      if (G.gameOver) return;
       G.gameOver = true;
-      G.p1Score += Math.floor(countBoardChips(G.p1Board) / 3);
-      G.p2Score += Math.floor(countBoardChips(G.p2Board) / 3);
-      const winner = G.p1Score > G.p2Score ? "이안이" : (G.p1Score < G.p2Score ? (G.mode === "ai" ? "블루 망고" : "아빠") : "모두(동점)");
-      openModal("🏆 게임 종료!", `최종 점수: 이안이 ${G.p1Score}점 vs 상대 ${G.p2Score}점!\n승자: ${winner}!`, [
-        { text: "새 게임 시작", fn: startNewGame }
+      clearTimers();
+      const b1 = countBoardChips(G.p1Board), b2 = countBoardChips(G.p2Board);
+      const left1 = Math.floor(b1 / 3), left2 = Math.floor(b2 / 3);
+      G.p1Score += left1; G.p2Score += left2;
+      const p2n = playerName(2);
+      const winner = G.p1Score > G.p2Score ? "이안이" : (G.p1Score < G.p2Score ? p2n : "모두(동점)");
+      const desc = `최종 점수: 이안이 ${G.p1Score}점 vs ${p2n} ${G.p2Score}점!\n(게임판에 남은 칩 3개당 1점: 이안이 ${b1}개→+${left1}, ${p2n} ${b2}개→+${left2})\n승자: ${winner}!`;
+      openModal("🏆 게임 종료!", desc, [
+        { text: "새 게임 시작", fn: () => { closeModal(); startNewGame(); } }
       ]);
       updateUI();
-    }
-
-    function countBoardChips(b) {
-      return G.level === 1 ? Object.values(b).reduce((a, c) => a + c.filter(Boolean).length, 0) : Object.keys(b).length;
     }
 
     function aiAutoPlay() {
       if (G.gameOver || G.turn !== 2 || G.drawn.length === 0) return;
       const chip = G.drawn[0];
+      if (!chip) { G.drawn.shift(); afterChipPlaced(); return; }
       let scored = false;
       const prevScore = G.p2Score;
 
       if (chip.isSpecial && chip.type === "trash") {
         const eras = Object.keys(ERAS)
-          .filter(e => !isEraProtectedByBuru(G.p1Board, e))
-          .sort((a, b) => countEraChips(G.p1Board, b) - countEraChips(G.p1Board, a));
-        if (eras.length > 0 && countEraChips(G.p1Board, eras[0]) > 0) {
+          .filter(e => !isEraProtectedByBuru(G.p1Board, e) && countEraHeroChips(G.p1Board, e) > 0)
+          .sort((a, b) => countEraHeroChips(G.p1Board, b) - countEraHeroChips(G.p1Board, a));
+        if (eras.length > 0) {
           const targetEra = eras[0];
-          if (G.level === 1) G.p1Board[targetEra] = Array(ERAS[targetEra].target1).fill(null);
-          else Object.keys(G.p1Board).forEach(k => { if (k.startsWith(targetEra + "_")) delete G.p1Board[k]; });
-          setMsg(`💥 블루 망고가 다버려!로 이안이의 [${ERAS[targetEra].name}] 칩을 날렸어요!`, "bad");
+          const returned = [];
+          if (G.level === 1) {
+            G.p1Board[targetEra] = G.p1Board[targetEra].map(c => { if (c && !c.isSpecial) { returned.push(c); return null; } return c; });
+          } else {
+            Object.keys(G.p1Board).forEach(k => {
+              if (!k.startsWith(targetEra + "_")) return;
+              const kept = [];
+              (G.p1Board[k] || []).forEach(c => { if (c.isSpecial) kept.push(c); else returned.push(c); });
+              if (kept.length) G.p1Board[k] = kept; else delete G.p1Board[k];
+            });
+          }
+          returnToPile(returned);
+          setMsg(`💥 블루 망고가 다버려!로 이안이의 [${ERAS[targetEra].name}] 인물 칩 ${returned.length}개를 인물 칩 더미로 되돌렸어요!`, "bad");
         } else {
-          setMsg("🛡️ 블루 망고가 다버려!를 썼지만 부루오 방어에 막혔어요!", "good");
+          setMsg(G.level === 1 ? "🛡️ 블루 망고가 다버려!를 썼지만 부루오 방어에 막혔어요!" : "💥 블루 망고가 다버려!를 썼지만 되돌릴 인물 칩이 없었어요.", "warn");
         }
       } else if (chip.isSpecial && chip.type === "steal") {
         let taken = 0;
+        const stolenNames = [];
         if (G.level === 1) {
           for (const e of Object.keys(ERAS)) {
             if (isEraProtectedByBuru(G.p1Board, e)) continue;
@@ -1555,38 +1779,61 @@
               G.p1Board[e][i] = null;
               const emptyIdx = G.p2Board[e].findIndex(x => !x);
               if (emptyIdx !== -1) { G.p2Board[e][emptyIdx] = c; checkLevel1Score(e); }
-              taken++;
+              else returnToPile([c]);
+              taken++; stolenNames.push(c.name);
             }
           }
         } else {
           for (const k of Object.keys(G.p1Board)) {
             if (taken >= 2) break;
-            if (isEraProtectedByBuru(G.p1Board, k.split("_")[0]) || G.p1Board[k].isSpecial) continue;
-            const st = G.p1Board[k];
-            delete G.p1Board[k];
-            if (!G.p2Board[k]) { G.p2Board[k] = st; checkLevel2Score(k.split("_")[0]); }
-            taken++;
+            if (!L2_ACTIVE_CELLS[k]) continue;
+            const stack = G.p1Board[k] || [];
+            for (let i = stack.length - 1; i >= 0 && taken < 2; i--) {
+              const c = stack[i];
+              if (!c || c.isSpecial) continue;
+              stack.splice(i, 1);
+              if (stack.length === 0) delete G.p1Board[k];
+              if (!G.p2Board[k]) G.p2Board[k] = [];
+              G.p2Board[k].push(c);
+              checkLevel2Score(k.split("_")[0]);
+              taken++; stolenNames.push(c.name);
+            }
           }
         }
-        setMsg(taken > 0 ? `🫳 블루 망고가 내놔!로 칩 ${taken}개를 뺏어갔어요!` : "🛡️ 블루 망고의 내놔!가 부루오 방어에 막혔어요!", "warn");
+        const bonus = G.p2Score > prevScore ? ` (+${G.p2Score - prevScore}점!)` : "";
+        setMsg(taken > 0 ? `🫳 블루 망고가 내놔!로 칩 ${taken}개(${stolenNames.join(", ")})를 뺏어갔어요!${bonus}` : "🫳 블루 망고의 내놔!가 뺏을 인물 칩을 찾지 못했어요.", "warn");
       } else if (G.level === 1) {
-        const eraId = chip.isSpecial ? (Object.keys(ERAS).find(e => G.p2Board[e].some(x => !x)) || "jos") : chip.era;
-        const emptyIdx = G.p2Board[eraId].findIndex(x => !x);
+        let eraId = chip.era;
+        if (chip.isSpecial) eraId = Object.keys(ERAS).find(e => G.p2Board[e].some(x => !x)) || "jos";
+        let emptyIdx = G.p2Board[eraId].findIndex(x => !x);
+        if (emptyIdx === -1) { checkLevel1Score(eraId); emptyIdx = G.p2Board[eraId].findIndex(x => !x); }
         if (emptyIdx !== -1) {
           G.p2Board[eraId][emptyIdx] = chip;
-          setMsg(`🟡 블루 망고가 '${chip.name}' 칩을 [${ERAS[eraId].name}] 칸에 놓았어요!`, "info");
+          setMsg(`🟡 블루 망고가 '${chip.name}' 칩을 [${ERAS[eraId].name}] 줄에 놓았어요!`, "info");
           checkLevel1Score(eraId);
+        } else {
+          returnToPile([chip]);
         }
       } else {
-        let key = `${chip.era}_${chip.role}`;
         if (chip.isSpecial) {
-          key = Object.keys(L2_ACTIVE_CELLS).find(k => !G.p2Board[k]) || "jos_king";
-        }
-        if (L2_ACTIVE_CELLS[key] && !G.p2Board[key]) {
-          G.p2Board[key] = chip;
+          const key = Object.keys(L2_ACTIVE_CELLS).find(k => !(G.p2Board[k] && G.p2Board[k].length)) || Object.keys(L2_ACTIVE_CELLS)[0];
+          if (!G.p2Board[key]) G.p2Board[key] = [];
+          G.p2Board[key].push(chip);
           const eName = ERAS[key.split("_")[0]].name;
-          setMsg(`🟡 블루 망고가 '${chip.name}' 칩을 [${eName}] 칸에 놓았어요!`, "info");
+          const rName = ROLES[key.split("_")[1]].name.split("/")[0];
+          setMsg(`🟡 블루 망고가 '${chip.name}' 칩을 [${eName} · ${rName}] 칸에 놓았어요!`, "info");
           checkLevel2Score(key.split("_")[0]);
+        } else if (L2_ACTIVE_CELLS[`${chip.era}_${chip.role}`]) {
+          const key = `${chip.era}_${chip.role}`;
+          if (!G.p2Board[key]) G.p2Board[key] = [];
+          G.p2Board[key].push(chip);
+          const eName = ERAS[key.split("_")[0]].name;
+          const rName = ROLES[key.split("_")[1]].name.split("/")[0];
+          setMsg(`🟡 블루 망고가 '${chip.name}' 칩을 [${eName} · ${rName}] 칸에 놓았어요!`, "info");
+          checkLevel2Score(key.split("_")[0]);
+        } else {
+          returnToPile([chip]);
+          setMsg(`🟡 블루 망고가 '${chip.name}' 칩을 놓을 칸이 없어 칩 더미로 돌려보냈어요.`, "info");
         }
       }
 
@@ -1594,8 +1841,8 @@
       G.drawn.shift();
       updateUI();
 
-      if (G.drawn.length > 0) setTimeout(aiAutoPlay, scored ? 1600 : 1250);
-      else setTimeout(afterChipPlaced, scored ? 1400 : 900);
+      if (G.drawn.length > 0) later(aiAutoPlay, scored ? 1600 : 1250);
+      else later(afterChipPlaced, scored ? 1400 : 900);
     }
 
     function updateUI() {
@@ -1608,22 +1855,39 @@
       document.getElementById("p1HoldCount").textContent = countBoardChips(G.p1Board);
       document.getElementById("p2HoldCount").textContent = countBoardChips(G.p2Board);
       document.getElementById("deckPill").textContent = `남은 칩 ${G.deck.length}개`;
-      document.getElementById("rollActionBtn").disabled = G.isRolling || G.drawn.length > 0 || (G.mode === "ai" && G.turn === 2);
+      document.getElementById("rollActionBtn").disabled = G.isRolling || G.drawn.length > 0 || (G.mode === "ai" && G.turn === 2) || G.gameOver;
+
+      if (G.drawn.length === 0) G.selectedIdx = null;
+      else if (G.selectedIdx === null || G.selectedIdx < 0 || G.selectedIdx >= G.drawn.length) G.selectedIdx = 0;
 
       renderTrack();
       renderDrawnTray();
       renderDualBoards();
     }
 
+    // 룰북: 얻은 점수만큼 점수판의 말을 이동. 50점을 넘으면 그때부터 1로 돌아가서 말을 눕혀 이동.
+    function trackPos(score) {
+      if (score <= 0) return 0;
+      return ((score - 1) % 50) + 1;
+    }
+
     function renderTrack() {
       const track = document.getElementById("trackStones");
+      const p1 = trackPos(G.p1Score), p2 = trackPos(G.p2Score);
+      const p1Lap = G.p1Score > 50, p2Lap = G.p2Score > 50;
       let html = "";
       for (let i = 0; i <= 50; i += 2) {
-        const p1Here = G.p1Score >= i && G.p1Score < i + 2;
-        const p2Here = G.p2Score >= i && G.p2Score < i + 2;
+        const p1Here = p1 >= i && p1 < i + 2;
+        const p2Here = p2 >= i && p2 < i + 2;
         html += `<div class="stone-cell ${p1Here ? "p1-here" : ""} ${p2Here ? "p2-here" : ""}">${i}</div>`;
       }
       track.innerHTML = html;
+      const status = document.getElementById("trackStatus");
+      if (status) {
+        status.textContent = (p1Lap || p2Lap)
+          ? `50점 돌파! 1로 돌아가 말을 눕혀 이동 중 (이안이 ${G.p1Score}점${p1Lap ? " 🛌" : ""} · ${playerName(2)} ${G.p2Score}점${p2Lap ? " 🛌" : ""})`
+          : "50점 넘으면 1로 돌아가 말 눕히기!";
+      }
     }
 
     function renderDrawnTray() {
@@ -1666,7 +1930,7 @@
         startX = e.clientX;
         startY = e.clientY;
         dragging = false;
-        el.setPointerCapture(e.pointerId);
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
       });
 
       el.addEventListener("pointermove", (e) => {
@@ -1675,7 +1939,14 @@
         const dy = e.clientY - startY;
         if (!dragging && Math.hypot(dx, dy) > 6) {
           dragging = true;
-          G.selectedIdx = idx;
+          // 끌기 시작한 칩을 '선택'으로 바꾸고 보드판의 놓을 칸·공격 대상을 다시 그린다.
+          // (칩 트레이는 다시 그리지 않아 포인터 캡처가 끊기지 않는다)
+          if (G.selectedIdx !== idx) {
+            G.selectedIdx = idx;
+            G.stealLeft = 0;
+          }
+          document.querySelectorAll("#drawnTray .chip").forEach(n => n.classList.toggle("selected", n.dataset.chipIdx === String(idx)));
+          renderDualBoards();
           el.classList.add("dragging");
           ghost = el.cloneNode(true);
           ghost.classList.remove("dragging", "selected");
@@ -1696,12 +1967,13 @@
       });
 
       const finish = (e) => {
-        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        try { if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); } catch (err) { /* noop */ }
         if (lastHover) { lastHover.classList.remove("drag-over"); lastHover = null; }
         if (ghost) { ghost.remove(); ghost = null; }
         el.classList.remove("dragging");
 
         if (!dragging) {
+          dragging = false;
           selectDrawnChip(idx);
           return;
         }
@@ -1710,7 +1982,7 @@
         const stealEl = hits.find(h => h.dataset && h.dataset.stealTarget);
         if (stealEl) {
           if (G.level === 1) stealOpponentChip(stealEl.dataset.stealEra, Number(stealEl.dataset.stealIdx));
-          else stealOpponentChip(stealEl.dataset.stealKey);
+          else stealOpponentChip(stealEl.dataset.stealKey, stealEl.dataset.stealStack !== undefined ? Number(stealEl.dataset.stealStack) : undefined);
           return;
         }
         const attackEl = hits.find(h => h.dataset && h.dataset.attackEra);
@@ -1737,9 +2009,9 @@
 
     function renderSingleBoard(ownerNum, ownerLabel, boardData) {
       const isMyTurnBoard = ownerNum === G.turn;
-      const isPlayerActive = !(G.mode === "ai" && G.turn === 2) && G.drawn.length > 0 && G.selectedIdx !== null;
+      const isPlayerActive = !(G.mode === "ai" && G.turn === 2) && G.drawn.length > 0 && G.selectedIdx !== null && !!G.drawn[G.selectedIdx];
       const selChip = isPlayerActive ? G.drawn[G.selectedIdx] : null;
-      const canDropHere = isPlayerActive && isMyTurnBoard && (!selChip.isSpecial || selChip.type === "buru");
+      const canDropHere = isPlayerActive && isMyTurnBoard && selChip && (!selChip.isSpecial || selChip.type === "buru");
       const canTrashOpp = isPlayerActive && !isMyTurnBoard && selChip && selChip.isSpecial && selChip.type === "trash";
       const canStealOpp = isPlayerActive && !isMyTurnBoard && selChip && selChip.isSpecial && selChip.type === "steal";
       const activeCls = isMyTurnBoard && !G.gameOver ? (ownerNum === 1 ? "active-board-p1" : "active-board-p2") : "";
@@ -1778,7 +2050,7 @@
               const stealAttr = canStealThis ? `data-steal-target="1" data-steal-era="${e.id}" data-steal-idx="${s}" onclick="stealOpponentChip('${e.id}', ${s})"` : "";
               html += `<div class="l1-slot filled ${colorCls} ${canStealThis ? "can-steal" : ""}" ${stealAttr}><span>${chip.name}</span>${chip.bonus ? `<span class="chip-bonus">+${chip.bonus}</span>` : ""}</div>`;
             } else {
-              const dropAttr = canDropHere ? `data-drop-owner="${ownerNum}" data-drop-era="${e.id}" data-drop-slot="${s}"` : "";
+              const dropAttr = (isPlayerActive && isMyTurnBoard) ? `data-drop-owner="${ownerNum}" data-drop-era="${e.id}" data-drop-slot="${s}"` : "";
               html += `<div class="l1-slot ${canDropHere ? "can-drop" : ""}" ${dropAttr} onclick="clickBoardSlot('${e.id}', null, ${ownerNum}, ${s})">${canDropHere ? "+" : ""}</div>`;
             }
           }
@@ -1797,17 +2069,20 @@
             const key = `${e.id}_${r.id}`;
             if (!L2_ACTIVE_CELLS[key]) {
               html += `<div class="l2-cell disabled-cell"></div>`;
+              return;
+            }
+            const stack = boardData[key] || [];
+            const top = stack.length ? stack[stack.length - 1] : null;
+            if (top) {
+              const colorCls = top.isSpecial ? `sp-${top.type}` : `era-${top.era}`;
+              const canStealThis = canStealOpp && !top.isSpecial;
+              const stealAttr = canStealThis ? `data-steal-target="1" data-steal-key="${key}" onclick="stealOpponentChip('${key}')"` : "";
+              const myClick = (!canStealThis && isPlayerActive && isMyTurnBoard) ? `data-drop-owner="${ownerNum}" data-drop-era="${e.id}" data-drop-role="${r.id}" onclick="clickBoardSlot('${e.id}','${r.id}', ${ownerNum})"` : "";
+              const stackBadge = stack.length > 1 ? `<span class="stack-badge">+${stack.length - 1}</span>` : "";
+              html += `<div class="l2-cell filled ${colorCls} ${canStealThis ? "can-steal" : ""} ${(canDropHere && isMyTurnBoard) ? "can-drop" : ""}" ${canStealThis ? stealAttr : myClick}>${stackBadge}<span>${top.name}</span>${top.bonus ? `<span class="chip-bonus">+${top.bonus}</span>` : ""}</div>`;
             } else {
-              const chip = boardData[key];
-              if (chip) {
-                const colorCls = chip.isSpecial ? `sp-${chip.type}` : `era-${chip.era}`;
-                const canStealThis = canStealOpp && !isProt && !chip.isSpecial;
-                const stealAttr = canStealThis ? `data-steal-target="1" data-steal-key="${key}" onclick="stealOpponentChip('${key}')"` : "";
-                html += `<div class="l2-cell filled ${colorCls} ${canStealThis ? "can-steal" : ""}" ${stealAttr}><span>${chip.name}</span>${chip.bonus ? `<span class="chip-bonus">+${chip.bonus}</span>` : ""}</div>`;
-              } else {
-                const dropAttr = canDropHere ? `data-drop-owner="${ownerNum}" data-drop-era="${e.id}" data-drop-role="${r.id}"` : "";
-                html += `<div class="l2-cell ${canDropHere ? "can-drop" : ""}" ${dropAttr} onclick="clickBoardSlot('${e.id}','${r.id}', ${ownerNum})">${canDropHere ? "+" : ""}</div>`;
-              }
+              const dropAttr = (isPlayerActive && isMyTurnBoard) ? `data-drop-owner="${ownerNum}" data-drop-era="${e.id}" data-drop-role="${r.id}"` : "";
+              html += `<div class="l2-cell ${canDropHere ? "can-drop" : ""}" ${dropAttr} onclick="clickBoardSlot('${e.id}','${r.id}', ${ownerNum})">${canDropHere ? "+" : ""}</div>`;
             }
           });
         });
@@ -2006,6 +2281,15 @@
     function closeModal() {
       document.getElementById("specialModal").classList.remove("open");
     }
+
+    // 라벨의 개수는 실제 칩·위인 데이터에서 계산해 항상 맞도록 한다.
+    (function initStaticLabels() {
+      const total = HERO_DEFS.length + SPECIAL_DEFS.length;
+      const totalEl = document.getElementById("deckTotalLabel");
+      if (totalEl) totalEl.textContent = `칩 더미 (총 ${total}개)`;
+      const dictAll = document.getElementById("dictAllBtn");
+      if (dictAll) dictAll.textContent = `전체 (${HERO_DEFS.length})`;
+    })();
 
     startNewGame();
   </script>
